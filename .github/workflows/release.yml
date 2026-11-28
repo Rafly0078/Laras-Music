@@ -1,0 +1,109 @@
+name: Publish Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag matching the app version, for example v8.5.0.0
+        required: true
+        default: v8.5.0.0
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish signed APKs
+    runs-on: ubuntu-latest
+    env:
+      INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+      REF_NAME: ${{ github.ref_name }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: sdkmanager --install "platforms;android-37" "ndk;27.0.12077973" "cmake;3.22.1"
+
+      - name: Validate release signing secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          : "${RELEASE_KEYSTORE_BASE64:?Missing GitHub secret RELEASE_KEYSTORE_BASE64}"
+          : "${STORE_PASSWORD:?Missing GitHub secret STORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing GitHub secret KEY_ALIAS}"
+          : "${KEY_PASSWORD:?Missing GitHub secret KEY_PASSWORD}"
+
+      - name: Restore release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p app/keystore
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > app/keystore/release.keystore
+          test -s app/keystore/release.keystore
+          chmod 600 app/keystore/release.keystore
+
+      - name: Check release version and tag
+        id: release-meta
+        shell: bash
+        run: |
+          version_name=$(awk -F '"' '/^[[:space:]]*versionName = / { print $2; exit }' app/build.gradle.kts)
+          version=${version_name%% build#*}
+          build_number=${version_name##*build#}
+          if [[ "$build_number" == "$version_name" ]]; then build_number=0; fi
+          release_tag="${INPUT_RELEASE_TAG:-$REF_NAME}"
+          if [[ -z "$release_tag" || "${release_tag#v}" != "$version" ]]; then
+            echo "Release tag '$release_tag' must be v$version to match app version '$version_name'." >&2
+            exit 1
+          fi
+          printf 'tag=%s\nversion=%s\nbuild_number=%s\n' "$release_tag" "$version" "$build_number" >> "$GITHUB_OUTPUT"
+
+      - name: Build universal and arm64 release APKs
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleUniversalFossRelease assembleArm64FossRelease --no-daemon --console=plain
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release-assets
+          cp app/build/outputs/apk/universalFoss/release/*universal-foss-release.apk "release-assets/laras-${{ steps.release-meta.outputs.version }}-universal.apk"
+          cp app/build/outputs/apk/arm64Foss/release/*arm64-foss-release.apk "release-assets/laras-${{ steps.release-meta.outputs.version }}-arm64-v8a.apk"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release-meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Laras ${{ steps.release-meta.outputs.version }} (${{ steps.release-meta.outputs.build_number }})
+          body: |
+            Laras ${{ steps.release-meta.outputs.version }} for Android.
+
+            Download the universal APK for most devices, or the arm64 APK for compatible 64-bit ARM devices.
+
+            This is a modified fork of Mochy Music by realidkroo: https://github.com/realidkroo/mochy-music
+            Licensed under GPL-3.0. The matching source code is available in this repository.
+          files: release-assets/*.apk
+          fail_on_unmatched_files: true
+          prerelease: false

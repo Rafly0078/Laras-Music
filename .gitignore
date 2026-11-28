@@ -67,6 +67,7 @@ crash*.txt
 app/*.json
 
 # Keystores
+app/keystore/
 app/persistent-debug.keystore
 
 # Native & C++ build outputs

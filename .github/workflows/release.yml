@@ -41,7 +41,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android build packages
-        run: sdkmanager --install "platforms;android-37" "ndk;27.0.12077973" "cmake;3.22.1"
+        run: sdkmanager --install --channel=3 "platforms;android-37" "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Validate release signing secrets
         env:

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="supplemental_support_enjoying">Mochy Music을 즐기고 있나요?</string>
-    <string name="supplemental_support_title">Mochy 개발을 후원해 주세요!</string>
-    <string name="supplemental_support_body">사용해 주셔서 감사합니다! Mochy Music은 앞으로도 언제나 무료입니다. &lt;3\n\n작은 후원도 개발을 이어 가는 데 큰 도움이 됩니다. &lt;3\nMochy 저장소에 별을 남겨 주셔도 충분합니다. 감사합니다!</string>
+    <string name="supplemental_support_enjoying">Laras Music을 즐기고 있나요?</string>
+    <string name="supplemental_support_title">Laras 개발을 후원해 주세요!</string>
+    <string name="supplemental_support_body">사용해 주셔서 감사합니다! Laras Music은 앞으로도 언제나 무료입니다. &lt;3\n\n작은 후원도 개발을 이어 가는 데 큰 도움이 됩니다. &lt;3\nLaras 저장소에 별을 남겨 주셔도 충분합니다. 감사합니다!</string>
     <string name="supplemental_support_donate">후원하기</string>
     <string name="supplemental_support_star">저장소에 별 남기기</string>
     <string name="supplemental_support_dismiss">지금은 괜찮아요</string>
@@ -26,7 +26,7 @@
     <string name="supplemental_install_here">여기에서 설치</string>
     <string name="supplemental_update_open_web">웹에서 열기</string>
     <string name="supplemental_update_snooze">24시간 후에 다시 알림</string>
-    <string name="supplemental_install_permission">mochy에 \"출처를 알 수 없는 앱 설치\" 권한을 허용한 뒤 여기에서 설치를 다시 누르세요.</string>
+    <string name="supplemental_install_permission">Laras에 \"출처를 알 수 없는 앱 설치\" 권한을 허용한 뒤 여기에서 설치를 다시 누르세요.</string>
     <string name="supplemental_featured_playlist">추천 재생목록</string>
     <string name="supplemental_featured_songs">추천 곡</string>
     <string name="supplemental_artist_new_releases">아티스트의 신곡</string>

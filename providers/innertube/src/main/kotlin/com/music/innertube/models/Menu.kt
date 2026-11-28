@@ -13,28 +13,28 @@ data class Menu(
     ) {
         @Serializable
         data class Item(
-            val menuNavigationItemRenderer: MenuNavigationItemRenderer?,
-            val menuServiceItemRenderer: MenuServiceItemRenderer?,
-            val toggleMenuServiceItemRenderer: ToggleMenuServiceRenderer?,
+            val menuNavigationItemRenderer: MenuNavigationItemRenderer? = null,
+            val menuServiceItemRenderer: MenuServiceItemRenderer? = null,
+            val toggleMenuServiceItemRenderer: ToggleMenuServiceRenderer? = null,
         ) {
             @Serializable
             data class MenuNavigationItemRenderer(
-                val text: Runs,
-                val icon: Icon,
-                val navigationEndpoint: NavigationEndpoint,
+                val text: Runs? = null,
+                val icon: Icon? = null,
+                val navigationEndpoint: NavigationEndpoint? = null,
             )
 
             @Serializable
             data class MenuServiceItemRenderer(
-                val text: Runs,
-                val icon: Icon,
-                val serviceEndpoint: NavigationEndpoint,
+                val text: Runs? = null,
+                val icon: Icon? = null,
+                val serviceEndpoint: NavigationEndpoint? = null,
             )
             @Serializable
             data class ToggleMenuServiceRenderer(
                 val defaultIcon: Icon,
                 val defaultServiceEndpoint: DefaultServiceEndpoint,
-                val toggledServiceEndpoint: ToggledServiceEndpoint?
+                val toggledServiceEndpoint: ToggledServiceEndpoint? = null,
             )
         }
 

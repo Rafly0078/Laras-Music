@@ -57,6 +57,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.modules.skin.ActiveSkin
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
+import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
@@ -322,6 +323,19 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
                         // pages the modules that are on bring to settings, right under modules
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
+
+                        CategoryBubble(
+                            title = stringResource(R.string.about_app),
+                            iconRes = R.drawable.info,
+                            onClick = {
+                                sheets.showAboutSheet(
+                                    onOpenDevSpace = { personIndex ->
+                                        sheets.dismissAll()
+                                        navController.navigate("developer_space?person=$personIndex")
+                                    },
+                                )
+                            },
+                        )
                     }
                 }
             }

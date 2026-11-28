@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Laras music player logo</title>
+  <defs>
+    <radialGradient id="larasSpotlight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 42) rotate(42) scale(165)">
+      <stop offset="0" stop-color="#454548"/>
+      <stop offset="0.48" stop-color="#242426"/>
+      <stop offset="0.82" stop-color="#111113"/>
+      <stop offset="1" stop-color="#070708"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="200" rx="40" fill="#0B0B0C"/>
+  <rect x="14" y="14" width="172" height="172" rx="42" fill="url(#larasSpotlight)" stroke="#2C2C32" stroke-width="1.5"/>
+  <g transform="translate(14 14) scale(0.86)" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round">
+    <path d="M43 95.5V104.5M50.6 83V117M58.2 87V113M65.8 79V121M73.4 68V132M81 74V126M88.6 82V118M96.2 93V107M103.8 93V107M111.4 78V122M119 72V128M126.6 75V125M134.2 81V119M141.8 69V131M149.4 86V114M157 94V106"/>
+  </g>
+  <text x="236" y="128" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-2">Laras</text>
+</svg>

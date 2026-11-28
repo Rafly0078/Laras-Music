@@ -10,23 +10,14 @@ package com.mochyy.mochymusic.ui.screens.settings
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,7 +90,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -118,7 +108,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -126,7 +115,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.R
@@ -138,10 +126,10 @@ import com.mochyy.mochymusic.constants.UsernameKey
 import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeContentInset
-import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.OdometerNumber
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.screens.donate.SaweriaUrl
 import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
 import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
 import com.mochyy.mochymusic.ui.screens.profile.zoomsAwayFor
@@ -170,16 +158,11 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.update.UpdateHeadline
-import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
-import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
-import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -195,7 +178,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 
 private object MochyGreeting {
     private fun pick() = listOf(
@@ -239,8 +221,6 @@ fun ProfileScreen(navController: NavController) {
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val zoomOutState = LocalZoomOutOverlayState.current
-    val updateState by rememberUpdateState()
     val obscured = LocalAppContentObscured.current
     val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
@@ -791,26 +771,9 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
-                        val openDevSpace: (Int) -> Unit = { personIndex ->
-                            zoomOutState.dismissAll()
-                            navController.navigate("developer_space?person=$personIndex")
-                        }
-                        val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
-                        VersionCard(
-                            updateHeadline = if (hasUpdate) UpdateHeadline else null,
-                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
-                            onPillClick = {
-                                if (hasUpdate) {
-                                    zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace)
-                                } else {
-                                    zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace)
-                                }
-                            },
-                        )
-                        Spacer(Modifier.height(16.dp))
                         DeveloperCard(onClick = { navController.navigate("developer_space") })
                         Spacer(Modifier.height(16.dp))
-                        DiscordCard(onClick = { context.openDevUrl(DiscordUrl) })
+                        DonateCard(onClick = { context.openDevUrl(SaweriaUrl) })
                         Spacer(Modifier.height(28.dp))
                         Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
@@ -1087,110 +1050,6 @@ private fun TimeValue(value: String, unit: String, k: Float) {
 }
 
 @Composable
-private fun VersionCard(
-    updateHeadline: String?,
-    onCardClick: () -> Unit,
-    onPillClick: () -> Unit,
-) {
-    BoxWithConstraints {
-        val k = widthScale(maxWidth.value)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(PageCard)
-                .clickable(onClick = onCardClick)
-                .padding(CardPadding),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.profile_version_about_app), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF9A9A9A)))
-                Text(
-                    // "7.1.1 build#1093" -> "7.1.1"
-                    BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = Color.White),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (updateHeadline != null) {
-                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF88FF76)), maxLines = 2)
-                }
-            }
-            Spacer(Modifier.width(10.dp))
-            VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
-        }
-    }
-}
-
-/**
- * The version card's capsule: "About app", or stringResource(R.string.profile_capsule_update) once one is out. The swap pops - the
- * capsule squashes and springs back past its size while the new word grows in on a bounce and
- * the width springs to fit it.
- */
-@Composable
-private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
-    val shown = if (update) stringResource(R.string.profile_capsule_update) else stringResource(R.string.profile_capsule_about)
-
-    // the pop: a quick squash, then a spring that carries past full size and settles
-    val pop = remember { Animatable(1f) }
-    var popped by remember { mutableStateOf(false) }
-    LaunchedEffect(shown) {
-        // not on first showing - only when the label actually changes
-        if (!popped) {
-            popped = true
-            return@LaunchedEffect
-        }
-        pop.animateTo(0.86f, tween(durationMillis = 90, easing = FastOutSlowInEasing))
-        pop.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 520f))
-    }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-            }
-            .clip(CircleShape)
-            .background(Color(0xFF4D4D4D))
-            .clickable(onClick = onAbout)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        AnimatedContent(
-            targetState = shown,
-            transitionSpec = {
-                // the new word grows in on a bounce as the old one shrinks away
-                val enter = scaleIn(
-                    animationSpec = spring(dampingRatio = 0.45f, stiffness = 420f),
-                    initialScale = 0.35f,
-                ) + fadeIn(tween(durationMillis = 160))
-                val exit = scaleOut(
-                    animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
-                    targetScale = 0.35f,
-                ) + fadeOut(tween(durationMillis = 120))
-                // and the capsule's width springs to fit it, overshooting a touch
-                (enter togetherWith exit) using SizeTransform(clip = false) { _, _ ->
-                    spring(
-                        dampingRatio = 0.6f,
-                        stiffness = 380f,
-                        visibilityThreshold = IntSize.VisibilityThreshold,
-                    )
-                }
-            },
-            contentAlignment = Alignment.Center,
-            label = "versionCapsule",
-        ) { label ->
-            Text(
-                label,
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-    }
-}
-
-@Composable
 private fun DeveloperCard(onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1233,7 +1092,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DiscordCard(onClick: () -> Unit) {
+private fun DonateCard(onClick: () -> Unit) {
     val face = 30.dp
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1244,18 +1103,23 @@ private fun DiscordCard(onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Image(
-            painter = rememberResourcePainter(R.drawable.mochy_discord),
-            contentDescription = stringResource(R.string.profile_discord_cd),
-            contentScale = ContentScale.Crop,
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(face)
                 .clip(CircleShape)
                 .background(Color.White),
-        )
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.favorite),
+                contentDescription = stringResource(R.string.profile_donate_cd),
+                tint = Color(0xFF1A1A1A),
+                modifier = Modifier.size(16.dp),
+            )
+        }
         Spacer(Modifier.width(12.dp))
         Text(
-            stringResource(R.string.profile_join_discord),
+            stringResource(R.string.profile_donate_saweria),
             style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color.White),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

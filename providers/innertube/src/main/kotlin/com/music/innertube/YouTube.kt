@@ -67,6 +67,7 @@ import com.music.innertube.pages.SearchSummaryPage
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Url
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -145,7 +146,10 @@ object YouTube {
         dataSyncId = null
     }
 
-    suspend fun searchSuggestions(query: String): Result<SearchSuggestions> = runCatching {
+    private inline fun <T> safeRunCatching(block: () -> T): Result<T> =
+        runCatching(block).onFailure { if (it is CancellationException) throw it }
+
+    suspend fun searchSuggestions(query: String): Result<SearchSuggestions> = safeRunCatching {
         val response = innerTube.getSearchSuggestions(WEB_REMIX, query).body<GetSearchSuggestionsResponse>()
         SearchSuggestions(
             queries = response.contents?.getOrNull(0)?.searchSuggestionsSectionRenderer?.contents?.mapNotNull { content ->
@@ -159,7 +163,7 @@ object YouTube {
         )
     }
 
-    suspend fun searchSummary(query: String): Result<SearchSummaryPage> = runCatching {
+    suspend fun searchSummary(query: String): Result<SearchSummaryPage> = safeRunCatching {
         val response = innerTube.search(WEB_REMIX, query).body<SearchResponse>()
         val contents = response.contents?.tabbedSearchResultsRenderer?.tabs?.firstOrNull()
             ?.tabRenderer?.content?.sectionListRenderer?.contents.orEmpty()
@@ -168,10 +172,10 @@ object YouTube {
             if (it.musicCardShelfRenderer != null) {
                 val top = SearchSummaryPage.fromMusicCardShelfRenderer(it.musicCardShelfRenderer)
                 // an artist card's songs omit the artist; the card itself is the artist
-                val cardArtist = it.musicCardShelfRenderer.onTap.browseEndpoint
+                val cardArtist = it.musicCardShelfRenderer.onTap?.browseEndpoint
                     ?.takeIf { endpoint -> endpoint.isArtistEndpoint }
                     ?.let { endpoint ->
-                        it.musicCardShelfRenderer.title.runs?.firstOrNull()?.text
+                        it.musicCardShelfRenderer.title?.runs?.firstOrNull()?.text
                             ?.let { name -> Artist(name = name, id = endpoint.browseId) }
                     }
                 SearchSummary(
@@ -241,7 +245,7 @@ object YouTube {
         )
     }
 
-    suspend fun search(query: String, filter: SearchFilter): Result<SearchResult> = runCatching {
+    suspend fun search(query: String, filter: SearchFilter): Result<SearchResult> = safeRunCatching {
         val response = innerTube.search(WEB_REMIX, query, filter.value).body<SearchResponse>()
         val musicShelfRenderer = response.contents?.tabbedSearchResultsRenderer?.tabs?.firstOrNull()
             ?.tabRenderer?.content?.sectionListRenderer?.contents
@@ -252,18 +256,27 @@ object YouTube {
                 SearchPage.toYTItem(it)
             }.orEmpty(),
             continuation = musicShelfRenderer?.continuations?.getContinuation()
+                ?: musicShelfRenderer?.contents?.getContinuation()
         )
     }
 
-    suspend fun searchContinuation(continuation: String): Result<SearchResult> = runCatching {
+    suspend fun searchContinuation(continuation: String): Result<SearchResult> = safeRunCatching {
         val response = innerTube.search(WEB_REMIX, continuation = continuation).body<SearchResponse>()
-        val items = response.continuationContents?.musicShelfContinuation?.contents
-            ?.mapNotNull {
-                SearchPage.toYTItem(it.musicResponsiveListItemRenderer)
-            } ?: emptyList()
+        val shelfCont = response.continuationContents?.musicShelfContinuation
+        val items = shelfCont?.contents
+            ?.mapNotNull { it.musicResponsiveListItemRenderer }
+            ?.mapNotNull { SearchPage.toYTItem(it) }
+            ?: emptyList()
         SearchResult(
             items = items,
-            continuation = if (items.isEmpty()) null else response.continuationContents?.musicShelfContinuation?.continuations?.getContinuation()
+            continuation = if (items.isEmpty()) {
+                null
+            } else {
+                shelfCont?.continuations?.getContinuation()
+                    ?: shelfCont?.contents?.firstNotNullOfOrNull {
+                        it.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token
+                    }
+            }
         )
     }
 
@@ -749,9 +762,10 @@ object YouTube {
             .orEmpty()
     }
 
-    suspend fun moodAndGenres(): Result<List<MoodAndGenres>> = runCatching {
+    suspend fun moodAndGenres(): Result<List<MoodAndGenres>> = safeRunCatching {
         val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_moods_and_genres").body<BrowseResponse>()
-        response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents!!
+        response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents
+            .orEmpty()
             .mapNotNull(MoodAndGenres.Companion::fromSectionListRendererContent)
     }
 

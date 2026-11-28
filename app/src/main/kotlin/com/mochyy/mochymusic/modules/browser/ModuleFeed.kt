@@ -338,8 +338,8 @@ class ModuleFeed @Inject constructor(
     }
 
     companion object {
-        // the worker's address (see the mochy-module-feed project); blank makes the browser say it isn't set up
-        const val FeedUrl = "https://mochy-module-feed.mochyy.workers.dev"
+        // The fork's own worker; blank uses the existing explicit NotSetUp state.
+        const val FeedUrl = com.mochyy.mochymusic.BuildConfig.MODULE_FEED_URL
 
         private const val SessionKey = "session"
         private const val PrefsName = "module_browser"

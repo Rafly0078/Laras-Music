@@ -16,7 +16,7 @@ dependencyResolutionManagement {
 //     id("org.gradle.toolchains.foojay-resolver-convention") version("1.0.0")
 // }
 
-rootProject.name = "mochy"
+rootProject.name = "Laras"
 include(":app")
 include(":providers:canvas")
 include(":providers:innertube")

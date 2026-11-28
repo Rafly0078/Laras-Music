@@ -48,9 +48,7 @@ import com.mochyy.mochymusic.ui.screens.update.VersionRing
 import com.mochyy.mochymusic.ui.screens.update.openUrl
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-const val KofiUrl = "https://ko-fi.com/realidkroo"
-const val SocialBuzzUrl = "https://sociabuzz.com/realidkroo/tribe"
-const val BuyMeACoffeeUrl = "https://buymeacoffee.com/realkeichii"
+const val SaweriaUrl = com.mochyy.mochymusic.BuildConfig.SAWERIA_URL
 
 // the title tucks up over her faded bottom by this much, like the mock
 private val TitleOverlap = 18.dp
@@ -76,7 +74,7 @@ private fun DonateSheetContent() {
         val room = sheetHandleRoom()
 
         VersionRing(
-            text = "MOCHY MUSIC",
+            text = "LARAS",
             modifier =
                 Modifier
                     .align(Alignment.TopEnd)
@@ -128,24 +126,12 @@ private fun DonateSheetContent() {
             Spacer(Modifier.height(24.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DonateLinkRow(
-                    title = stringResource(R.string.donate_kofi),
-                    icon = R.drawable.ic_kofi,
-                    iconSize = 22.dp,
-                    onClick = { context.openUrl(KofiUrl) },
-                )
-                DonateLinkRow(
-                    title = stringResource(R.string.donate_sociabuzz),
-                    subtitle = stringResource(R.string.donate_sociabuzz_desc),
-                    icon = R.drawable.link,
-                    iconSize = 16.dp,
+                    title = stringResource(R.string.donate_saweria),
+                    subtitle = stringResource(R.string.donate_saweria_desc),
+                    icon = R.drawable.favorite,
+                    iconSize = 18.dp,
                     iconTint = Color.Black,
-                    onClick = { context.openUrl(SocialBuzzUrl) },
-                )
-                DonateLinkRow(
-                    title = stringResource(R.string.donate_buymeacoffee),
-                    icon = R.drawable.ic_bmc_logo,
-                    iconSize = 20.dp,
-                    onClick = { context.openUrl(BuyMeACoffeeUrl) },
+                    onClick = { context.openUrl(SaweriaUrl) },
                 )
             }
 

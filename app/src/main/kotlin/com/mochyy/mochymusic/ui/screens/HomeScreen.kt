@@ -492,8 +492,8 @@ fun AllTimeHitsCard(
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-private val HomeMarkWidth = 31.dp
-private val HomeMarkHeight = 34.dp
+private val HomeMarkWidth = 38.dp
+private val HomeMarkHeight = 38.dp
 private val HomeTopBarRise = 16.dp
 
 /**
@@ -542,7 +542,7 @@ private fun HomeShell() {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = "Mochy",
+                contentDescription = "Laras",
                 tint = Color.White,
                 modifier = Modifier
                     .launchMarkTarget()
@@ -1843,7 +1843,7 @@ fun HomeScreen(
                     Box(contentAlignment = Alignment.CenterStart) {
                         Icon(
                             painter = painterResource(R.drawable.ic_mochy_mark),
-                            contentDescription = "Mochy",
+                            contentDescription = "Laras",
                             tint = Color.White,
                             modifier = Modifier
                                 .launchMarkTarget()

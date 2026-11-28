@@ -172,11 +172,11 @@ bool clearIfException(JNIEnv* env) {
 }
 
 bool isAllowedPackage(const std::string& pkg) {
-    if (pkg == "com.mochyy.mochymusic") return true;
+    if (pkg == "com.laras.music") return true;
     if (kRequireReleasePackage == 0) {
-        return pkg == "com.mochyy.mochymusic.debug" ||
-               pkg == "com.mochyy.mochymusic.fast" ||
-               pkg == "com.mochyy.mochymusic.profileable";
+        return pkg == "com.laras.music.debug" ||
+               pkg == "com.laras.music.fast" ||
+               pkg == "com.laras.music.profileable";
     }
     return false;
 }

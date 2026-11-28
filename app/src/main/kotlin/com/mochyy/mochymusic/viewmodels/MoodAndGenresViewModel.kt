@@ -10,7 +10,9 @@ import com.music.innertube.models.YTItem
 import com.music.innertube.pages.MoodAndGenres
 import com.mochyy.mochymusic.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -29,21 +31,38 @@ class MoodAndGenresViewModel
 @Inject
 constructor() : ViewModel() {
     val moodAndGenres = MutableStateFlow<List<MoodAndGenres>?>(null)
+    val isLoading = MutableStateFlow(true)
+    val error = MutableStateFlow<Throwable?>(null)
 
     val covers = MoodCoverCache.covers
 
     private val gate = Semaphore(3)
+    private var loadJob: Job? = null
 
     init {
+        retry()
+    }
+
+    fun retry() {
+        loadJob?.cancel()
         // on io: the page is parsed where it's read, and on the main thread that hitched the search tab opening
-        viewModelScope.launch(Dispatchers.IO) {
-            YouTube
-                .moodAndGenres()
-                .onSuccess {
-                    moodAndGenres.value = it
-                }.onFailure {
-                    reportException(it)
-                }
+        loadJob = viewModelScope.launch(Dispatchers.IO) {
+            isLoading.value = true
+            error.value = null
+            try {
+                YouTube
+                    .moodAndGenres()
+                    .onSuccess {
+                        moodAndGenres.value = it
+                        error.value = null
+                    }.onFailure {
+                        if (it is CancellationException) throw it
+                        error.value = it
+                        reportException(it)
+                    }
+            } finally {
+                isLoading.value = false
+            }
         }
     }
 

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.discord
 
+import com.mochyy.mochymusic.core.updater.GithubConfigured
 import com.mochyy.mochymusic.core.updater.GithubOwner
 import com.mochyy.mochymusic.core.updater.GithubRepo
 import com.mochyy.mochymusic.ui.utils.resize
@@ -38,15 +39,14 @@ object PresenceImages {
     /** the ring moves in 5% steps: finer than that doesn't show on a 40px badge */
     const val StatusSteps = 20
 
-    // bump with VERSION in the script: Discord keeps its own copy of each address
-    private const val AssetsBase = "https://raw.githubusercontent.com/$GithubOwner/$GithubRepo/main/assets/discord/v1"
-
-    const val LogoUrl = "$AssetsBase/mochy.png"
-
-    fun statusUrl(status: PresencePicture.Status): String {
-        val state = if (status.playing) "playing" else "paused"
-        return "$AssetsBase/status_${state}_${status.step.toString().padStart(2, '0')}.png"
+    private val AssetsBase = com.mochyy.mochymusic.BuildConfig.PRESENCE_ASSETS_URL.trimEnd('/').ifBlank {
+        if (GithubConfigured) "https://raw.githubusercontent.com/$GithubOwner/$GithubRepo/main/assets/discord/v1" else ""
     }
+
+    val LogoUrl: String = if (AssetsBase.isNotBlank()) "$AssetsBase/mochy.png" else ""
+
+    fun statusUrl(status: PresencePicture.Status): String =
+        if (AssetsBase.isBlank()) "" else "$AssetsBase/status_${if (status.playing) "playing" else "paused"}_${status.step.toString().padStart(2, '0')}.png"
 
     /** What [source] shows for [track]; artwork that's missing falls back to the next best thing. */
     fun pick(source: PresenceImage, track: NowPlaying, nowMs: Long, spin: SpinStyle, custom: String = "", canvasFps: Int = PresenceSettings.DefaultCanvasFps, canvasSize: Int = PresenceSettings.DefaultCanvasSize): PresencePicture? {

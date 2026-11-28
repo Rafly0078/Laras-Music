@@ -146,7 +146,7 @@ private fun OverallCard(drive: DriveUsage?) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             LegendSwatch(MochyGreen)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.storage_legend_mochy), style = storageText(16f, FontWeight.SemiBold))
+            Text(stringResource(R.string.storage_legend_Laras), style = storageText(16f, FontWeight.SemiBold))
             Spacer(Modifier.width(16.dp))
             LegendSwatch(OthersGrey)
             Spacer(Modifier.width(8.dp))

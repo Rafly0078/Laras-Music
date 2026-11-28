@@ -128,6 +128,25 @@ while [[ "$#" -gt 0 ]]; do
     esac
     shift
 done
+if [ "$PUBLISH_RELEASE" = true ]; then
+    PUBLISH_REPOSITORY=$(awk -F= '$1 == "github.repository" { print $2; exit }' branding.properties 2>/dev/null)
+    if [[ ! "$PUBLISH_REPOSITORY" =~ ^[[:alnum:]._-]+/[[:alnum:]._-]+$ ]]; then
+        echo "Refusing to publish: set github.repository to the Laras fork in branding.properties first." >&2
+        exit 1
+    fi
+    ORIGIN_URL=$(git remote get-url origin 2>/dev/null || true)
+    ORIGIN_REPOSITORY=$(printf '%s' "$ORIGIN_URL" | sed -E 's#^(https?://[^/]+/|[^@]+@[^:]+:)##; s#\.git$##')
+    if [ "$ORIGIN_REPOSITORY" != "$PUBLISH_REPOSITORY" ]; then
+        echo "Refusing to publish: origin ($ORIGIN_REPOSITORY) does not match github.repository ($PUBLISH_REPOSITORY)." >&2
+        exit 1
+    fi
+    GH_TARGET=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)
+    if [ "$GH_TARGET" != "$PUBLISH_REPOSITORY" ]; then
+        echo "Refusing to publish: GitHub CLI context ($GH_TARGET) does not match github.repository ($PUBLISH_REPOSITORY)." >&2
+        exit 1
+    fi
+fi
+
 
 if [ "$SKIP_BUILD" = false ]; then
     # configure custom build
@@ -179,9 +198,9 @@ if [ "$SKIP_BUILD" = false ]; then
 
     # update beta notice
     if [ -f "$BETA_NOTICE_FILE" ]; then
-        NOTICE_TITLE="mochy build #$BUILD_ATTEMPT $VARIANT"
+        NOTICE_TITLE="Laras build #$BUILD_ATTEMPT $VARIANT"
         if [ -n "$CUSTOM_DATE" ]; then
-            NOTICE_TITLE="mochy build #$BUILD_ATTEMPT $VARIANT ($CUSTOM_DATE)"
+            NOTICE_TITLE="Laras build #$BUILD_ATTEMPT $VARIANT ($CUSTOM_DATE)"
         fi
         sed_in_place -e "s/text = \"Mochy DEV PREV\"/text = \"$NOTICE_TITLE\"/g" "$BETA_NOTICE_FILE"
         sed_in_place -e "s/text = \"mochy build #[0-9]* .*\"/text = \"$NOTICE_TITLE\"/g" "$BETA_NOTICE_FILE"
@@ -238,30 +257,33 @@ if [ "$PUBLISH_RELEASE" = true ]; then
         fi
     }
 
-    format_apk "*universal-${FLAVOR}-release.apk" "mochy-$VERSION_LABEL-universal.apk"
-    format_apk "*arm64-${FLAVOR}-release.apk" "mochy-$VERSION_LABEL-arm64-v8a.apk"
-    format_apk "*armeabi-${FLAVOR}-release.apk" "mochy-$VERSION_LABEL-armeabi-v7a.apk"
-    format_apk "*x86_64-${FLAVOR}-release.apk" "mochy-$VERSION_LABEL-x86_64.apk"
-    format_apk "*x86-${FLAVOR}-release.apk" "mochy-$VERSION_LABEL-x86.apk"
+    format_apk "*universal-${FLAVOR}-release.apk" "laras-$VERSION_LABEL-universal.apk"
+    format_apk "*arm64-${FLAVOR}-release.apk" "laras-$VERSION_LABEL-arm64-v8a.apk"
+    format_apk "*armeabi-${FLAVOR}-release.apk" "laras-$VERSION_LABEL-armeabi-v7a.apk"
+    format_apk "*x86_64-${FLAVOR}-release.apk" "laras-$VERSION_LABEL-x86_64.apk"
+    format_apk "*x86-${FLAVOR}-release.apk" "laras-$VERSION_LABEL-x86.apk"
 
     if [ -z "$CHANGELOG_TEXT" ]; then
-        CHANGELOG_TEXT="mochy $VERSION_LABEL ($BUILD_ATTEMPT)"
+        CHANGELOG_TEXT="Laras $VERSION_LABEL ($BUILD_ATTEMPT)"
     fi
+    CHANGELOG_TEXT="$CHANGELOG_TEXT
+
+Laras by PiwApiw is a modified fork of Mochy Music by realidkroo (https://github.com/realidkroo/mochy-music), licensed under GPL-3.0. Publish the matching complete source alongside this APK."
 
     # a nightly is its own prerelease, tagged by its version, so the app's nightly channel can tell them apart
     if [ -n "$NIGHTLY_NUMBER" ]; then
         TAG="nightly-$VERSION_LABEL"
-        TITLE="Mochy $VERSION_LABEL nightly ($BUILD_ATTEMPT)"
+        TITLE="Laras $VERSION_LABEL nightly ($BUILD_ATTEMPT)"
         echo "Publishing nightly prerelease: '$TITLE'..."
         git tag -f "$TAG" main 2>/dev/null || true
         git push -f origin "$TAG" 2>/dev/null || true
-        if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
-            gh release upload "$TAG" "$OUTPUT_DIR"/mochy-"$VERSION_LABEL"-*.apk --clobber
+        if gh release view "$TAG" --repo "$PUBLISH_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$PUBLISH_REPOSITORY" --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
+            gh release upload "$TAG" --repo "$PUBLISH_REPOSITORY" --clobber "$OUTPUT_DIR"/laras-"$VERSION_LABEL"-*.apk
         else
-            gh release create "$TAG" "$OUTPUT_DIR"/mochy-"$VERSION_LABEL"-*.apk --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
+            gh release create "$TAG" --repo "$PUBLISH_REPOSITORY" "$OUTPUT_DIR"/laras-"$VERSION_LABEL"-*.apk --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
         fi
-        echo "Nightly published to https://github.com/realidkroo/Mochy-Music/releases/tag/$TAG"
+        echo "Nightly published to the configured fork's GitHub releases."
         PUBLISH_RELEASE=false
     fi
 fi
@@ -272,17 +294,17 @@ if [ "$PUBLISH_RELEASE" = true ]; then
     git tag -f dev main 2>/dev/null || true
     git push -f origin dev 2>/dev/null || true
 
-    TITLE="mochy $BASE_VERSION ($BUILD_ATTEMPT)"
+    TITLE="Laras $BASE_VERSION ($BUILD_ATTEMPT)"
     echo "Publishing GitHub release: '$TITLE'..."
 
-    if gh release view dev >/dev/null 2>&1; then
-        gh release edit dev --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
-        gh release upload dev "$OUTPUT_DIR"/mochy-"$BASE_VERSION"-*.apk --clobber
+    if gh release view dev --repo "$PUBLISH_REPOSITORY" >/dev/null 2>&1; then
+        gh release edit dev --repo "$PUBLISH_REPOSITORY" --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
+        gh release upload dev --repo "$PUBLISH_REPOSITORY" --clobber "$OUTPUT_DIR"/laras-"$BASE_VERSION"-*.apk
     else
-        gh release create dev "$OUTPUT_DIR"/mochy-"$BASE_VERSION"-*.apk --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
+        gh release create dev --repo "$PUBLISH_REPOSITORY" "$OUTPUT_DIR"/laras-"$BASE_VERSION"-*.apk --title "$TITLE" --notes "$CHANGELOG_TEXT" --prerelease
     fi
 
-    echo "Release successfully published to https://github.com/realidkroo/Mochy-Music/releases/tag/dev"
+    echo "Release published to the configured fork's GitHub releases."
 fi
 
 # install and launch
@@ -303,11 +325,11 @@ if [ "$INSTALL_ON_DEVICES" = true ]; then
     else
         DEVICES=$(adb devices | grep -v "^List" | grep -w "device" | cut -f1)
         
-        PACKAGE_NAME="com.mochyy.mochymusic"
+        PACKAGE_NAME="com.laras.music"
         if [ "$VARIANT" == "debug" ]; then
-            PACKAGE_NAME="com.mochyy.mochymusic.debug"
+            PACKAGE_NAME="com.laras.music.debug"
         elif [ "$VARIANT" == "profileable" ]; then
-            PACKAGE_NAME="com.mochyy.mochymusic.profileable"
+            PACKAGE_NAME="com.laras.music.profileable"
         fi
 
         if [ -z "$DEVICES" ]; then

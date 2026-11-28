@@ -115,16 +115,10 @@ private data class ContributorEntry(
 private val LeadDevs =
     listOf(
         LeadDevEntry(
-            name = "Roo",
-            githubUser = "realidkroo",
+            name = "PiwApiw",
+            githubUser = "",
             devSpaceIndex = 0,
-            fallbackAvatar = R.drawable.frame_51_3,
-        ),
-        LeadDevEntry(
-            name = "key",
-            githubUser = "realkeichi",
-            devSpaceIndex = 1,
-            fallbackAvatar = R.drawable.dev_keycii,
+            fallbackAvatar = R.drawable.ic_launcher_foreground,
         ),
     )
 
@@ -218,7 +212,7 @@ private val Licenses =
     listOf(
         LicenseEntry(
             tag = "GPL-3.0 · Offline",
-            title = "Mochy Music · GNU General Public License v3.0",
+            title = "Laras · GNU General Public License v3.0",
             subtitle = "Free and open source software, full license bundled offline",
             url = "$GithubRepoUrl/blob/main/LICENSE",
             assetPath = Gpl3Asset,
@@ -396,6 +390,7 @@ private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$g
 
 private suspend fun fetchContributors(): List<ContributorEntry> {
     cachedContributors?.let { return it }
+    if (!com.mochyy.mochymusic.core.updater.GithubConfigured) return FallbackContributors
     return withContext(Dispatchers.IO) {
         runCatching {
             val url = URL("https://api.github.com/repos/$GithubOwner/$GithubRepo/contributors?per_page=30")
@@ -404,7 +399,7 @@ private suspend fun fetchContributors(): List<ContributorEntry> {
                     connectTimeout = 8_000
                     readTimeout = 8_000
                     setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "mochy-android")
+                    setRequestProperty("User-Agent", "laras-android")
                 }
             try {
                 val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
@@ -483,7 +478,7 @@ private fun ColumnScope.AboutSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "MOCHY $installed",
+            text = "LARAS $installed",
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -559,7 +554,7 @@ private fun ColumnScope.AboutSheetContent(
                         .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.about_app_description),
+                    text = stringResource(R.string.about_app_description) + "\n\n" + stringResource(R.string.brand_fork_credit),
                     fontSize = 15.sp,
                     lineHeight = 19.sp,
                     fontWeight = FontWeight.Bold,

@@ -152,8 +152,11 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                         }
                     }
                     .addHeader("Content-Type", "application/json")
-                    .addHeader("HTTP-Referer", "https://github.com/realidkroo/Mochy-Music")
-                    .addHeader("X-Title", "mochy")
+                    .apply {
+                        val projectUrl = com.mochyy.mochymusic.core.updater.GithubRepoUrl
+                        if (projectUrl.isNotBlank()) addHeader("HTTP-Referer", projectUrl)
+                    }
+                    .addHeader("X-Title", "Laras")
                     .post(jsonBody.toString().toRequestBody(JSON))
                     .build()
 

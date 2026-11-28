@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_fork_credit">Laras by PiwApiw is based on Mochy Music by realidkroo (github.com/realidkroo/mochy-music). Modified 26 November 2026; licensed under GPL-3.0, without warranty.</string>
+    <string name="brand_not_configured">This link has not been configured for Laras yet.</string>
+    <string name="brand_updates_not_configured">Updates not configured</string>
+    <string name="brand_repository_not_configured">PiwApiw has not configured a Laras release repository yet.</string>
+</resources>

@@ -70,9 +70,9 @@ internal data class DevPerson(
 
 internal val DevPeople = listOf(
     DevPerson(
-        name = "idkroo",
-        bio = "ui ux guy here uhh idk what to write here, pls star the repo",
-        avatar = R.drawable.frame_51_3,
+        name = "PiwApiw",
+        bio = "Laras maintainer · an independent GPL-3.0 fork of Mochy Music",
+        avatar = R.drawable.ic_launcher_foreground,
         takesDonations = true,
         socials = listOf(
             DevSocial("Instagram", InstagramUrl),
@@ -80,11 +80,7 @@ internal val DevPeople = listOf(
             DevSocial("Threads", ThreadsUrl),
         ).filter { it.url.isNotBlank() },
     ),
-    DevPerson(
-        name = "Keycii",
-        bio = "Hi hello hi",
-        avatar = R.drawable.dev_keycii,
-    ),
+    // Original Mochy developers remain credited in About and bundled notices, not as Laras maintainers.
 )
 
 /** someone's picture, round, on the mock's light grey */

@@ -171,7 +171,7 @@ internal enum class TvTab(val route: String, val icon: Any, val label: Int) {
     Home(TvRoutes.Home, R.drawable.nav_mochy_outline, R.string.home),
     Search(TvRoutes.Search, R.raw.search, R.string.search),
     Library(TvRoutes.Library, R.raw.lib, R.string.your_library),
-    Mochy(TvRoutes.Mochy, R.drawable.nav_mochy_outline, R.string.tv_mochy),
+    Laras(TvRoutes.Mochy, R.drawable.nav_mochy_outline, R.string.tv_Laras),
 }
 
 @Composable
@@ -227,6 +227,6 @@ internal fun tabOf(route: String?): TvTab? = when {
     route.startsWith(TvRoutes.Search) || route.startsWith(TvRoutes.Browse) -> TvTab.Search
     route.startsWith(TvRoutes.Library) || route.startsWith(TvRoutes.Songs) || route.startsWith(TvRoutes.Grid) ||
         route.startsWith("local_playlist") || route.startsWith("online_playlist") -> TvTab.Library
-    route.startsWith(TvRoutes.Mochy) || route.startsWith(TvRoutes.Phone) -> TvTab.Mochy
+    route.startsWith(TvRoutes.Mochy) || route.startsWith(TvRoutes.Phone) -> TvTab.Laras
     else -> null
 }

@@ -147,7 +147,7 @@ private fun resamplerCard(c: Context, input: StatsInput): StatCard {
 private fun mochyResamplerCard(c: Context, d: StreamDetails, effects: EffectsSnapshot): StatCard = StatCard(
     title = c.t(R.string.pc_stat_resampler),
     lines = listOfNotNull(
-        c.t(R.string.pc_stat_type) to c.t(R.string.pc_stat_rs_mochy),
+        c.t(R.string.pc_stat_type) to c.t(R.string.pc_stat_rs_Laras),
         c.t(R.string.pc_stat_io_rate) to "${kHz(d.resampledFrom!!)} → ${kHz(d.resampledTo!!)}",
         d.resamplerPassbandHz?.let { c.t(R.string.pc_stat_passband) to c.t(R.string.pc_stat_flat_to, kHz(it.toInt())) },
         c.t(R.string.pc_stat_cutoff) to kHz(minOf(d.resampledFrom, d.resampledTo) / 2),

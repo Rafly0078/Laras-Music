@@ -261,7 +261,18 @@ private fun TabPicture(slot: BarSlot, bar: SkinBar, active: ActiveBar, lit: () -
                         Icon(litIcon, contentDescription = null, tint = shown, modifier = Modifier.size(size).fading(lit))
                     }
                 }
-                if (screen == Screens.Library) LibraryDownloadIcon(icons) else icons()
+                when (screen) {
+                    Screens.Library -> LibraryDownloadIcon(icons)
+                    Screens.Settings -> ProfileTabAvatarOrFallback(
+                        avatarSize = maxOf(size + 2.dp, 26.dp),
+                        contentDescription = label,
+                        ringColor = shown,
+                        unlitAlpha = UnlitAlpha,
+                        lit = lit,
+                        fallback = icons,
+                    )
+                    else -> icons()
+                }
             } else {
                 val fallbackRes = routeFallbackIcon(slot.tab.target)
                 val painter = androidx.compose.ui.res.painterResource(fallbackRes)

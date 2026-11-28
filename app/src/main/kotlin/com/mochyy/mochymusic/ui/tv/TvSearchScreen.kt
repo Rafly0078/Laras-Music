@@ -62,7 +62,10 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.SearchHistory
 import com.mochyy.mochymusic.viewmodels.MoodAndGenresViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -89,6 +92,7 @@ internal class TvSearchViewModel @Inject constructor(
 
     // navigation already decoded it, decoding again turned a typed + into a space
     val initialQuery: String = savedStateHandle.get<String>("q").orEmpty()
+    private var searchJob: Job? = null
 
     init {
         if (initialQuery.isNotBlank()) search(initialQuery)
@@ -97,15 +101,26 @@ internal class TvSearchViewModel @Inject constructor(
     fun search(query: String) {
         val text = query.trim()
         if (text.isEmpty()) return
+        searchJob?.cancel()
         _searching.value = true
-        viewModelScope.launch(Dispatchers.IO) {
-            database.query { insert(SearchHistory(query = text)) }
-            _results.value = YouTube.searchSummary(text).getOrNull()?.summaries.orEmpty()
-            _searching.value = false
+        searchJob = viewModelScope.launch(Dispatchers.IO) {
+            val currentJob = currentCoroutineContext()[Job]
+            try {
+                database.query { insert(SearchHistory(query = text)) }
+                _results.value = YouTube.searchSummary(text).getOrNull()?.summaries.orEmpty()
+            } catch (e: CancellationException) {
+                throw e
+            } finally {
+                if (searchJob == currentJob) {
+                    _searching.value = false
+                }
+            }
         }
     }
 
     fun clear() {
+        searchJob?.cancel()
+        _searching.value = false
         _results.value = null
     }
 }

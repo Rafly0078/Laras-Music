@@ -65,6 +65,10 @@ object DevSpaceRepository {
 
     /** fetches everything again, unless force is false and the copy is newer than maxAgeMs */
     suspend fun refresh(sinceMillis: Long, force: Boolean, maxAgeMs: Long = 60_000L) {
+        if (!com.mochyy.mochymusic.core.updater.GithubConfigured) {
+            errorFlag.value = "The Laras repository has not been configured by PiwApiw yet"
+            return
+        }
         val known = stats.value
         if (!force && known != null && System.currentTimeMillis() - known.fetchedAt < maxAgeMs) return
         // two openers at once (the page and its card): a forced one waits its turn, a lazy one leaves it
@@ -120,7 +124,7 @@ object DevSpaceRepository {
         c.connectTimeout = 8000
         c.readTimeout = 10000
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        c.setRequestProperty("User-Agent", "Mochy")
+        c.setRequestProperty("User-Agent", "Laras")
         try {
             val code = c.responseCode
             if (code == 403 || code == 429) throw RateLimited()

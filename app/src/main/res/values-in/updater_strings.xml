@@ -20,7 +20,7 @@
     <string name="installing_system_update">Menginstal pembaruan sistem…</string>
     <string name="making_update_ready">Menyiapkan pembaruan, proses ini mungkin memerlukan waktu</string>
     <string name="your_app_getting_better">Aplikasi Anda menjadi lebih baik…</string>
-    <string name="update_includes_features">Pembaruan ini mencakup fitur baru dan pembaruan terbaru dari mochy-music %1$s agar aplikasi semakin bermanfaat. Pelajari selengkapnya di %2$s.</string>
+    <string name="update_includes_features">Pembaruan ini mencakup fitur baru dan pembaruan terbaru dari Laras-music %1$s agar aplikasi semakin bermanfaat. Pelajari selengkapnya di %2$s.</string>
     <string name="whats_new">Apa yang baru?</string>
     <string name="update_available">Pembaruan</string>
     <string name="checking_for_updates">Memeriksa pembaruan…</string>
@@ -35,7 +35,7 @@
     <string name="mobile_network_warning">Mengunduh pembaruan melalui jaringan seluler atau saat roaming dapat menimbulkan biaya tambahan.</string>
     <string name="update_size">Ukuran pembaruan: %1$s MB</string>
     <string name="check_internet_connection">Periksa koneksi internet dan coba lagi.</string>
-    <string name="mochy_music_version">mochy MUSIC versi %1$s</string>
+    <string name="Laras_music_version">Laras MUSIC versi %1$s</string>
     <string name="last_checked">Terakhir diperiksa: %1$s</string>
     <string name="install">Instal</string>
     <string name="check_for_update">Periksa pembaruan</string>
@@ -51,12 +51,12 @@
     <string name="update_notifications_subtitle">Tampilkan notifikasi saat pembaruan baru ditemukan</string>
     <string name="settings_check_updates_title">Periksa pembaruan</string>
     <string name="later">Nanti</string>
-    <string name="mochy_music_title">mochy MUSIC</string>
+    <string name="Laras_music_title">Laras MUSIC</string>
     <string name="developer_section">PENGEMBANG</string>
     <string name="collaborator_section">KOLABORATOR</string>
     <string name="app_info_section">INFO APLIKASI</string>
     <string name="community_section">KOMUNITAS</string>
-    <string name="developer_name">mochyDH P ASHOKAN</string>
+    <string name="developer_name">LarasDH P ASHOKAN</string>
     <string name="app_developer">Pengembang utama</string>
     <string name="website">Situs web</string>
     <string name="collaborator_tboyke">T-Boyke</string>

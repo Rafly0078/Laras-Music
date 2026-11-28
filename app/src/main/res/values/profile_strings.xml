@@ -29,14 +29,16 @@
 
     <!-- Community & Settings -->
     <string name="profile_meet_dev_contributors">meet da dev and contributors :3</string>
-    <string name="profile_join_discord">Join mochy’s discord server!</string>
+    <string name="profile_join_discord">Join Laras’s discord server!</string>
     <string name="profile_discord_cd">Discord</string>
+    <string name="profile_donate_saweria">Donate via Saweria!</string>
+    <string name="profile_donate_cd">Donate</string>
     <string name="profile_settings_title">Settings</string>
     <string name="profile_open_settings">Open settings</string>
 
     <!-- Edit Profile Sheet -->
     <string name="profile_edit_title">Edit profile</string>
-    <string name="profile_data_privacy_hint">Mochy will never store your data online!</string>
+    <string name="profile_data_privacy_hint">Laras will never store your data online!</string>
     <string name="profile_done">Done</string>
     <string name="profile_username_label">username</string>
     <string name="profile_username_placeholder">username</string>

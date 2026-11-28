@@ -1,4 +1,6 @@
-// App.kt
+// Laras is a PiwApiw-maintained fork of Mochy Music by realidkroo.
+// Upstream source: https://github.com/realidkroo/mochy-music · GPL-3.0.
+// Modified 2026-11-26: independent app identity; original behavior retained.
 
 package com.mochyy.mochymusic
 

@@ -113,6 +113,7 @@ fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> {
 
 /** asks github (or the shared copy, unless force is set) whether a newer release is out on the channel */
 private suspend fun checkUpdate(channel: UpdateChannel, force: Boolean): UpdateState =
+    if (!com.mochyy.mochymusic.core.updater.GithubConfigured) UpdateState.NotConfigured else
     getLatestRelease(channel, force).fold(
         onSuccess = { release ->
             when {
@@ -209,7 +210,7 @@ private fun ColumnScope.UpdateSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
         VersionRing(
-            text = "MOCHY $installed",
+            text = "LARAS $installed",
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .layout { measurable, constraints ->
@@ -238,7 +239,7 @@ private fun ColumnScope.UpdateSheetContent(
             }
 
             Spacer(Modifier.height(14.dp))
-            Text("Mochy", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text("Laras", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     installed,
@@ -378,6 +379,10 @@ private fun UpdateStatusCard(
                 )
                 UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "…", pulsing = true)
                 UpdateState.UpToDate -> StatusRow(title = stringResource(R.string.update_status_latest), big = stringResource(R.string.update_status_all_good))
+                UpdateState.NotConfigured -> StatusRow(
+                    title = stringResource(R.string.brand_updates_not_configured),
+                    big = stringResource(R.string.brand_repository_not_configured),
+                )
                 is UpdateState.Failed -> StatusRow(
                     title = stringResource(R.string.update_status_failed),
                     big = stringResource(R.string.update_status_offline),
@@ -612,7 +617,7 @@ private fun ColumnScope.UpdateDetailContent(
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = release.apkName ?: "mochy.apk",
+                text = release.apkName ?: "laras.apk",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -715,6 +720,10 @@ private fun ColumnScope.UpdateDetailContent(
 }
 
 internal fun android.content.Context.openUrl(url: String) {
+    if (url.isBlank()) {
+        android.widget.Toast.makeText(this, R.string.brand_not_configured, android.widget.Toast.LENGTH_SHORT).show()
+        return
+    }
     if (!com.mochyy.mochymusic.core.updater.ApkVerifier.isSafeExternalWebUrl(url)) return
     runCatching {
         startActivity(

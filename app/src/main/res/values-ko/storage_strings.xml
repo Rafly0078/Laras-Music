@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_overall">전체</string>
-    <string name="storage_legend_mochy">Mochy</string>
+    <string name="storage_legend_Laras">Laras</string>
     <string name="storage_legend_yours">내 저장공간</string>
     <string name="storage_free">%1$s 사용 가능</string>
-    <string name="storage_measuring">Mochy가 사용하는 공간을 계산하는 중…</string>
-    <string name="storage_uses">Mochy가 저장공간 %1$s(%2$s)를 사용하고 있습니다. 사용 내역:</string>
-    <string name="storage_uses_drives">Mochy가 드라이브 %2$d개에서 %1$s를 사용하고 있습니다. 사용 내역:</string>
-    <string name="storage_breakdown_title">Mochy 앱 데이터 사용량</string>
+    <string name="storage_measuring">Laras가 사용하는 공간을 계산하는 중…</string>
+    <string name="storage_uses">Laras가 저장공간 %1$s(%2$s)를 사용하고 있습니다. 사용 내역:</string>
+    <string name="storage_uses_drives">Laras가 드라이브 %2$d개에서 %1$s를 사용하고 있습니다. 사용 내역:</string>
+    <string name="storage_breakdown_title">Laras 앱 데이터 사용량</string>
     <string name="storage_legend_cache">캐시</string>
     <string name="storage_legend_downloads">다운로드한 음악 및 로컬 파일</string>
     <string name="storage_legend_database">데이터베이스</string>
@@ -22,7 +22,7 @@
     <string name="storage_cache_off">사용 안 함</string>
     <string name="storage_cache_mb">%1$d MB</string>
     <string name="storage_cache_gb">%1$d GB</string>
-    <string name="storage_cache_applies_later">새 한도는 다음에 Mochy를 열 때 적용됩니다.</string>
+    <string name="storage_cache_applies_later">새 한도는 다음에 Laras를 열 때 적용됩니다.</string>
     <string name="storage_remove_downloads">모든 다운로드 삭제</string>
     <string name="storage_remove_downloads_title">모든 다운로드를 삭제할까요?</string>
     <string name="storage_remove_downloads_message">이 휴대전화에서 다운로드한 모든 곡을 삭제합니다. 곡은 보관함에 남으며, 재생할 때 다시 스트리밍하므로 인터넷 연결이 필요합니다.</string>
@@ -41,11 +41,11 @@
     <string name="storage_place_card">메모리 카드</string>
     <string name="storage_place_sheet_downloads">다운로드 저장 위치</string>
     <string name="storage_place_sheet_cache">캐시 저장 위치</string>
-    <string name="storage_place_note_downloads">다운로드한 모든 곡과 가사를 함께 이동합니다. 완료하려면 Mochy가 한 번 다시 시작됩니다.</string>
-    <string name="storage_place_note_cache">새 위치에서 캐시를 새로 생성합니다. 완료하려면 Mochy가 한 번 다시 시작됩니다.</string>
-    <string name="storage_place_card_note">메모리 카드에서는 Mochy 전용 폴더에 저장합니다. 앱을 제거하면 Android가 이 폴더를 삭제합니다.</string>
+    <string name="storage_place_note_downloads">다운로드한 모든 곡과 가사를 함께 이동합니다. 완료하려면 Laras가 한 번 다시 시작됩니다.</string>
+    <string name="storage_place_note_cache">새 위치에서 캐시를 새로 생성합니다. 완료하려면 Laras가 한 번 다시 시작됩니다.</string>
+    <string name="storage_place_card_note">메모리 카드에서는 Laras 전용 폴더에 저장합니다. 앱을 제거하면 Android가 이 폴더를 삭제합니다.</string>
     <string name="storage_place_choose_folder">폴더 선택</string>
-    <string name="storage_place_folder_note">선택한 폴더 안의 Mochy 폴더에 저장하므로 다른 파일은 변경하지 않습니다.</string>
+    <string name="storage_place_folder_note">선택한 폴더 안의 Laras 폴더에 저장하므로 다른 파일은 변경하지 않습니다.</string>
     <string name="storage_place_access_needed">%1$s에 저장하려면 모든 파일 접근 권한이 필요합니다. Android 설정에서 권한을 허용하세요.</string>
     <string name="storage_place_allow_access">접근 허용</string>
     <string name="storage_place_no_access">권한이 없어 여기에 저장할 수 없습니다. 권한을 허용하거나 다른 폴더를 선택하세요.</string>
@@ -56,11 +56,11 @@
     <string name="storage_place_move">여기로 이동</string>
     <string name="storage_place_move_downloads_title">%1$s 위치로 다운로드를 이동할까요?</string>
     <string name="storage_place_move_cache_title">%1$s 위치로 캐시를 이동할까요?</string>
-    <string name="storage_place_move_downloads_message">%1$s를 복사하는 동안 다운로드를 일시중지합니다. 완료되면 Mochy가 다시 시작되고 이전 복사본은 삭제됩니다.</string>
-    <string name="storage_place_move_cache_message">현재 캐시를 지우고 Mochy를 다시 시작합니다. 이후 재생하는 곡은 새 위치에 저장됩니다.</string>
+    <string name="storage_place_move_downloads_message">%1$s를 복사하는 동안 다운로드를 일시중지합니다. 완료되면 Laras가 다시 시작되고 이전 복사본은 삭제됩니다.</string>
+    <string name="storage_place_move_cache_message">현재 캐시를 지우고 Laras를 다시 시작합니다. 이후 재생하는 곡은 새 위치에 저장됩니다.</string>
     <string name="storage_place_move_action">이동 후 다시 시작</string>
     <string name="storage_export_sheet_title">다운로드한 곡 내보내기</string>
-    <string name="storage_export_note">선택한 위치의 mochy-preserve 폴더에 복사합니다. 기존 다운로드는 원래 위치에 유지됩니다.</string>
+    <string name="storage_export_note">선택한 위치의 Laras-preserve 폴더에 복사합니다. 기존 다운로드는 원래 위치에 유지됩니다.</string>
     <string name="storage_export_layout_playlists">음악 및 재생목록</string>
     <string name="storage_export_layout_playlists_detail">재생목록과 좋아요 표시한 곡별로 폴더를 만들고 나머지는 Music 폴더에 저장합니다</string>
     <string name="storage_export_layout_albums">앨범</string>
@@ -82,11 +82,11 @@
     <string name="storage_import_user_data">사용자 데이터 가져오기</string>
     <string name="storage_transfer_exporting">내보내는 중…</string>
     <string name="storage_transfer_exporting_percent">내보내는 중… %1$d%%</string>
-    <string name="storage_transfer_exported">내보냈습니다! 다른 휴대전화의 Mochy에서 .zip 파일을 가져오세요</string>
+    <string name="storage_transfer_exported">내보냈습니다! 다른 휴대전화의 Laras에서 .zip 파일을 가져오세요</string>
     <string name="storage_transfer_importing">가져오는 중…</string>
-    <string name="storage_transfer_importing_percent">가져오는 중… %1$d%% · 완료되면 Mochy가 다시 시작됩니다</string>
+    <string name="storage_transfer_importing_percent">가져오는 중… %1$d%% · 완료되면 Laras가 다시 시작됩니다</string>
     <string name="storage_transfer_restarting">완료, 다시 시작 중…</string>
     <string name="storage_import_title">보관함을 교체할까요?</string>
-    <string name="storage_import_message">현재 Mochy의 보관함, 기록, 다운로드, 설정을 내보낸 데이터로 교체합니다. 로그인 정보는 유지됩니다. 완료하려면 Mochy가 한 번 다시 시작됩니다.</string>
+    <string name="storage_import_message">현재 Laras의 보관함, 기록, 다운로드, 설정을 내보낸 데이터로 교체합니다. 로그인 정보는 유지됩니다. 완료하려면 Laras가 한 번 다시 시작됩니다.</string>
     <string name="storage_import_action">.zip 파일 선택</string>
 </resources>

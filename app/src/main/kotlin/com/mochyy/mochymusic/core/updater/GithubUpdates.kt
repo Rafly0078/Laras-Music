@@ -12,16 +12,14 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val GithubOwner = "realidkroo"
-const val GithubRepo = "Mochy-Music"
+const val GithubOwner = BuildConfig.PROJECT_GITHUB_OWNER
+const val GithubRepo = BuildConfig.PROJECT_GITHUB_REPO
+const val GithubConfigured = BuildConfig.PROJECT_GITHUB_CONFIGURED
 
-const val GithubProfileUrl = "https://github.com/$GithubOwner"
-const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
-const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
-const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
-// dev spaces hides the discord row while this is blank
-const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
+const val GithubRepoUrl = BuildConfig.PROJECT_REPOSITORY_URL
+const val InstagramUrl = BuildConfig.INSTAGRAM_URL
+const val ThreadsUrl = BuildConfig.THREADS_URL
+const val DiscordUrl = BuildConfig.DISCORD_URL
 
 private const val ReleasesApi =
     "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
@@ -43,6 +41,7 @@ data class GithubRelease(
 sealed interface UpdateState {
     data object Checking : UpdateState
     data object UpToDate : UpdateState
+    data object NotConfigured : UpdateState
     data class Available(val release: GithubRelease) : UpdateState
     data class Failed(val message: String) : UpdateState
 }
@@ -101,6 +100,7 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
 
 /** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
 private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
+    if (!GithubConfigured) return Result.failure(IllegalStateException("Laras release repository is not configured"))
     val deferred = synchronized(cacheLock) {
         if (!force) {
             val cached = cachedResult
@@ -152,7 +152,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
             connectTimeout = 12_000
             readTimeout = 12_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "mochy-android")
+            setRequestProperty("User-Agent", "laras-android")
         }
         val json = connection.inputStream.bufferedReader().use { it.readText() }
         val releases = JSONArray(json)

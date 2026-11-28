@@ -40,6 +40,10 @@ internal fun devFigureSp(dp: Float): TextUnit = with(LocalDensity.current) { dp.
 
 internal fun Context.openDevUrl(url: String) {
     val clean = url.trim()
+    if (clean.isEmpty()) {
+        android.widget.Toast.makeText(this, com.mochyy.mochymusic.R.string.brand_not_configured, android.widget.Toast.LENGTH_SHORT).show()
+        return
+    }
     val parsed = runCatching { Uri.parse(clean) }.getOrNull() ?: return
     val scheme = parsed.scheme?.lowercase()
     // never let a module or bad link fire intent://, file://, or javascript:

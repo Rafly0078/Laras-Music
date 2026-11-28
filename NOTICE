@@ -1,0 +1,12 @@
+Laras — NOTICE
+
+Laras is an independently maintained modified fork by PiwApiw of Mochy Music by realidkroo:
+https://github.com/realidkroo/mochy-music
+
+This source tree and modified versions are licensed under the GNU General Public License v3.0.
+The original LICENSE, source notices, and upstream attribution remain part of this distribution.
+Laras changes the application identity and artwork while retaining the upstream UI/UX, animations,
+and feature implementation. Laras is provided without warranty; see LICENSE for the full terms.
+
+No Laras release repository, module feed, catalog, community, or donation endpoint is configured in
+this checkout. Do not use upstream Mochy services as if they belonged to Laras.

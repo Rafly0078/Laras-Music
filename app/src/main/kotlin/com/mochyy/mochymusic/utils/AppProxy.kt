@@ -45,7 +45,7 @@ object AppProxy {
     internal val connectionPool = ConnectionPool()
     internal val dispatcher = Dispatcher().apply {
         maxRequests = 64
-        maxRequestsPerHost = 10
+        maxRequestsPerHost = 20
     }
 
     // shared base client so callers can use newBuilder() instead of allocating fresh pools and executors
@@ -53,6 +53,11 @@ object AppProxy {
         OkHttpClient.Builder()
             .dispatcher(dispatcher)
             .connectionPool(connectionPool)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .fastFallback(true)
             .followSslRedirects(false)
             .followAppProxy()
             .build()

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Laras default studio spotlight monochrome adaptive icon background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="38"
+                android:centerY="34"
+                android:gradientRadius="195"
+                android:type="radial">
+                <item
+                    android:color="#FF454548"
+                    android:offset="0" />
+                <item
+                    android:color="#FF242426"
+                    android:offset="0.48" />
+                <item
+                    android:color="#FF111113"
+                    android:offset="0.82" />
+                <item
+                    android:color="#FF070708"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

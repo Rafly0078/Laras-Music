@@ -4,6 +4,8 @@ package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -15,10 +17,12 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -28,16 +32,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.ui.screens.Screens
+import com.mochyy.mochymusic.utils.rememberPreference
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
@@ -368,37 +376,107 @@ internal fun RowScope.NavTab(
     }
 }
 
-/** a tab's two icons, the filled one fading in over the outline as the tab lights up */
+/** a tab's two icons, the filled one fading in over the outline as the tab lights up; for Settings/Profile, shows the user's circular avatar when set */
 @Composable
 private fun TabIcons(
     screen: Screens,
     unlitIcon: androidx.compose.ui.graphics.painter.Painter,
     litIcon: androidx.compose.ui.graphics.painter.Painter,
-    iconSize: androidx.compose.ui.unit.Dp,
+    iconSize: Dp,
     lit: () -> Float,
 ) {
-    Box(contentAlignment = Alignment.Center) {
-        Icon(
-            painter = unlitIcon,
+    val fallback: @Composable () -> Unit = {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = unlitIcon,
+                contentDescription = stringResource(screen.titleId),
+                tint = Color.White,
+                modifier = Modifier
+                    .size(iconSize)
+                    .graphicsLayer {
+                        alpha = UnlitIconAlpha * (1f - lit())
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+            )
+            Icon(
+                painter = litIcon,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier
+                    .size(iconSize)
+                    .graphicsLayer {
+                        alpha = lit()
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+            )
+        }
+    }
+    if (screen == Screens.Settings) {
+        ProfileTabAvatarOrFallback(
+            avatarSize = maxOf(iconSize + 2.dp, 26.dp),
             contentDescription = stringResource(screen.titleId),
-            tint = Color.White,
-            modifier = Modifier
-                .size(iconSize)
-                .graphicsLayer {
-                    alpha = UnlitIconAlpha * (1f - lit())
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                }
+            ringColor = Color.White,
+            unlitAlpha = UnlitIconAlpha,
+            lit = lit,
+            fallback = fallback,
         )
-        Icon(
-            painter = litIcon,
-            contentDescription = null,
-            tint = Color.White,
+    } else {
+        fallback()
+    }
+}
+
+/**
+ * Renders the user's circular profile photo for the Profile/Settings tab (with an active white ring),
+ * or invokes [fallback] when no photo is configured or loaded yet.
+ */
+@Composable
+internal fun ProfileTabAvatarOrFallback(
+    avatarSize: Dp,
+    contentDescription: String?,
+    ringColor: Color,
+    unlitAlpha: Float,
+    lit: () -> Float,
+    fallback: @Composable () -> Unit,
+) {
+    val profilePicUri by rememberPreference(ProfilePicUriKey, "")
+    val avatarModel = remember(profilePicUri) {
+        val clean = profilePicUri.trim()
+        when {
+            clean.isEmpty() -> null
+            clean.startsWith("content://") || clean.startsWith("file://") ||
+                clean.startsWith("http://") || clean.startsWith("https://") -> clean
+            else -> "file://$clean"
+        }
+    }
+    val avatarPainter = coil3.compose.rememberAsyncImagePainter(model = avatarModel)
+    val avatarState by avatarPainter.state.collectAsState()
+    if (avatarModel != null && avatarState is coil3.compose.AsyncImagePainter.State.Success) {
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(iconSize)
+                .size(avatarSize)
                 .graphicsLayer {
-                    alpha = lit()
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    val p = lit().coerceIn(0f, 1f)
+                    alpha = unlitAlpha + (1f - unlitAlpha) * p
                 }
-        )
+                .clip(CircleShape),
+        ) {
+            Image(
+                painter = avatarPainter,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = lit().coerceIn(0f, 1f)
+                    }
+                    .border(1.6.dp, ringColor, CircleShape),
+            )
+        }
+    } else {
+        fallback()
     }
 }

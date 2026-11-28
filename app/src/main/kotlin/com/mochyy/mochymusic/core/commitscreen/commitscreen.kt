@@ -101,11 +101,16 @@ fun CommitScreen(
     }
 
     fun fetchCommits() {
+        if (!com.mochyy.mochymusic.core.updater.GithubConfigured) {
+            hasError = true
+            isLoading = false
+            return
+        }
         isLoading = true
         hasError = false
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                val url = URL("https://api.github.com/repos/realidkroo/Mochy-Music/commits?branch=main&per_page=50")
+                val url = URL("https://api.github.com/repos/${com.mochyy.mochymusic.core.updater.GithubOwner}/${com.mochyy.mochymusic.core.updater.GithubRepo}/commits?branch=main&per_page=50")
                 val json = url.openStream().bufferedReader().use { it.readText() }
                 val array = JSONArray(json)
                 val outputFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())

@@ -8,19 +8,19 @@ import com.music.directlyrics.Unison
 
 object LyricsProviderRegistry {
     private val providerMap = mapOf(
-        "YouLyPlus"       to YouLyPlusLyricsProvider,
-        "Paxsenix"        to PaxSenixLyricsProvider,
         "BetterLyrics"    to BetterLyricsProvider,
+        "YouLyPlus"       to YouLyPlusLyricsProvider,
         "Unison"          to UnisonLyricsProvider,
+        "Paxsenix"        to PaxSenixLyricsProvider,
+        "LrcRed"          to LrcRedLyricsProvider,
         "SimpMusic"       to SimpMusicLyricsProvider,
         "LrcLib"          to LrcLibLyricsProvider,
-        "Kugou"           to KuGouLyricsProvider,
-        "NetEase"         to NetEaseLyricsProvider,
-        "QQMusic"         to QQMusicLyricsProvider,
         "Deezer"          to DeezerLyricsProvider,
-        "LrcRed"          to LrcRedLyricsProvider,
         "YouTubeSubtitle" to YouTubeSubtitleLyricsProvider,
         "YouTubeMusic"    to YouTubeLyricsProvider,
+        "NetEase"         to NetEaseLyricsProvider,
+        "QQMusic"         to QQMusicLyricsProvider,
+        "Kugou"           to KuGouLyricsProvider,
         "YouTubeCaptions" to YouTubeCaptionsLyricsProvider,
     )
 
@@ -55,13 +55,13 @@ object LyricsProviderRegistry {
     fun serializeProviderOrder(providers: List<String>): String =
         providers.filter { it in providerNames }.joinToString(",")
 
-    // NetEase, QQ Music and KuGou near the end: they are Chinese services, and LyricsHelper only
-    // believes them first-hand for Chinese songs. NetEase leads them because it often has word
-    // timing. YouTube's auto captions last of all - they are speech recognition.
+    // Default order: Apple Music (BetterLyrics) first, YouLyPlus as primary fallback, then remaining
+    // fallbacks ordered by quality. NetEase, QQ Music and KuGou near the end (Chinese services),
+    // and YouTube auto captions last of all.
     fun getDefaultProviderOrder(): List<String> = moduleProviders.keys.toList() + listOf(
         "BetterLyrics",
-        "Unison",
         "YouLyPlus",
+        "Unison",
         "Paxsenix",
         "LrcRed",
         "SimpMusic",

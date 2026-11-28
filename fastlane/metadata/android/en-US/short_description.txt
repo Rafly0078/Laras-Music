@@ -1,1 +1,1 @@
-A Material 3 YouTube Music client for Android
+A sleek Material 3 music player for Android

@@ -236,7 +236,7 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     var paletteTo by mutableStateOf(RecapPalette.Fallback)
     val paletteMix = Animatable(1f)
 
-    val text = GiantTextState("MOCHY", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
+    val text = GiantTextState("LARAS", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
     val logoSide = Animatable(0f)
 
     val cardX = Animatable(startCard.left)

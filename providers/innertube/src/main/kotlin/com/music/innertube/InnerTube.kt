@@ -21,16 +21,18 @@ import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.compression.*
 import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import java.net.Proxy
 import java.io.IOException
-import kotlinx.coroutines.delay
+import java.net.Proxy
 import java.util.*
+import kotlin.coroutines.coroutineContext
 import kotlin.io.encoding.Base64
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -124,9 +126,11 @@ class InnerTube {
                 )
                 sharedDispatcher?.let { dispatcher(it) }
 
-                connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-                readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-                writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                readTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
+                writeTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
+                pingInterval(20, java.util.concurrent.TimeUnit.SECONDS)
+                fastFallback(true)
 
                 protocols(listOf(okhttp3.Protocol.HTTP_2, okhttp3.Protocol.HTTP_1_1))
 
@@ -163,9 +167,9 @@ class InnerTube {
         }
 
         install(HttpTimeout) {
-            requestTimeoutMillis = 60000
-            connectTimeoutMillis = 30000
-            socketTimeoutMillis = 60000
+            requestTimeoutMillis = 30000
+            connectTimeoutMillis = 10000
+            socketTimeoutMillis = 25000
         }
 
         defaultRequest {
@@ -238,15 +242,47 @@ class InnerTube {
         var currentDelay = initialDelay
         var attempt = 0
         while (true) {
+            coroutineContext.ensureActive()
             try {
                 return block()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: IOException) {
                 attempt++
                 if (attempt >= maxAttempts) throw e
+                coroutineContext.ensureActive()
                 delay(currentDelay)
                 currentDelay = (currentDelay * factor).toLong()
             }
         }
+    }
+
+    private suspend fun postSearch(
+        client: YouTubeClient,
+        setLogin: Boolean,
+        query: String?,
+        params: String?,
+        continuation: String?,
+    ) = httpClient.post("search") {
+        timeout {
+            connectTimeoutMillis = 10_000
+            socketTimeoutMillis = 15_000
+            requestTimeoutMillis = 18_000
+        }
+        ytClient(client, setLogin = setLogin)
+        setBody(
+            SearchBody(
+                context = client.toContext(
+                    locale,
+                    visitorData,
+                    if (setLogin) dataSyncId else null
+                ),
+                query = query,
+                params = params
+            )
+        )
+        parameter("continuation", continuation)
+        parameter("ctoken", continuation)
     }
 
     suspend fun search(
@@ -254,22 +290,21 @@ class InnerTube {
         query: String? = null,
         params: String? = null,
         continuation: String? = null,
-    ) = withRetry {
-        httpClient.post("search") {
-            ytClient(client, setLogin = useLoginForBrowse)
-            setBody(
-                SearchBody(
-                    context = client.toContext(
-                        locale,
-                        visitorData,
-                        if (useLoginForBrowse) dataSyncId else null
-                    ),
-                    query = query,
-                    params = params
-                )
-            )
-            parameter("continuation", continuation)
-            parameter("ctoken", continuation)
+    ) = withRetry(maxAttempts = 2, initialDelay = 250L) {
+        val tryLogin = useLoginForBrowse && !cookie.isNullOrBlank()
+        if (!tryLogin) {
+            postSearch(client, setLogin = false, query = query, params = params, continuation = continuation)
+        } else {
+            try {
+                postSearch(client, setLogin = true, query = query, params = params, continuation = continuation)
+            } catch (e: ClientRequestException) {
+                // an expired or rejected account session must not permanently break search
+                if (e.response.status.value in 400..403) {
+                    postSearch(client, setLogin = false, query = query, params = params, continuation = continuation)
+                } else {
+                    throw e
+                }
+            }
         }
     }
 
@@ -415,8 +450,13 @@ class InnerTube {
     suspend fun getSearchSuggestions(
         client: YouTubeClient,
         input: String,
-    ) = withRetry {
+    ) = withRetry(maxAttempts = 1) {
         httpClient.post("music/get_search_suggestions") {
+            timeout {
+                connectTimeoutMillis = 6_000
+                socketTimeoutMillis = 6_000
+                requestTimeoutMillis = 8_000
+            }
             ytClient(client)
             setBody(
                 GetSearchSuggestionsBody(

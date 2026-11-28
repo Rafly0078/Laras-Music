@@ -206,7 +206,7 @@ internal fun HelloCardStep(
                 },
         ) {
             Text(stringResource(R.string.onb_hello), color = Color.White, fontSize = 64.sp, lineHeight = 66.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp)
-            Text(stringResource(R.string.onb_welcome_to_mochy), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.onb_welcome_to_Laras), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

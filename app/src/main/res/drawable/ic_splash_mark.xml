@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the splash icon, icon new - transparent 9.svg as it is; LaunchIntro.kt draws the same shapes to morph it into home's logo -->
+<!-- Laras splash mark; keep this silhouette in step with LaunchIntro waveform motion. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="235dp"
     android:height="235dp"
-    android:viewportWidth="235"
-    android:viewportHeight="235">
+    android:viewportWidth="200"
+    android:viewportHeight="200">
     <path
-        android:pathData="M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#212121"
-        android:strokeWidth="19"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M97 112L108.5 98L120 112"
         android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
+        android:pathData="M43,95.5 L43,104.5 M50.6,83 L50.6,117 M58.2,87 L58.2,113 M65.8,79 L65.8,121 M73.4,68 L73.4,132 M81,74 L81,126 M88.6,82 L88.6,118 M96.2,93 L96.2,107 M103.8,93 L103.8,107 M111.4,78 L111.4,122 M119,72 L119,128 M126.6,75 L126.6,125 M134.2,81 L134.2,119 M141.8,69 L141.8,131 M149.4,86 L149.4,114 M157,94 L157,106"
+        android:strokeColor="#242428"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeWidth="7.6" />
     <path
-        android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
         android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
+        android:pathData="M43,95.5 L43,104.5 M50.6,83 L50.6,117 M58.2,87 L58.2,113 M65.8,79 L65.8,121 M73.4,68 L73.4,132 M81,74 L81,126 M88.6,82 L88.6,118 M96.2,93 L96.2,107 M103.8,93 L103.8,107 M111.4,78 L111.4,122 M119,72 L119,128 M126.6,75 L126.6,125 M134.2,81 L134.2,119 M141.8,69 L141.8,131 M149.4,86 L149.4,114 M157,94 L157,106"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeWidth="3.6" />
 </vector>

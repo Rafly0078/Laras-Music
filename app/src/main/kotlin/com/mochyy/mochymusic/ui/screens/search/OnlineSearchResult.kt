@@ -259,12 +259,23 @@ fun OnlineSearchResult(
 
                     val page = summary
                     if (page == null) {
-                        item(key = "loading") {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(220.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                SearchLoadingDots()
+                        val summaryError = viewModel.summaryError
+                        if (summaryError != null && !viewModel.isSummaryLoading) {
+                            item(key = "error") {
+                                SearchErrorState(
+                                    error = summaryError,
+                                    onRetry = viewModel::retry,
+                                    modifier = Modifier.fillMaxWidth().height(240.dp),
+                                )
+                            }
+                        } else {
+                            item(key = "loading") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(220.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    SearchLoadingDots()
+                                }
                             }
                         }
                     } else {
@@ -317,16 +328,43 @@ fun OnlineSearchResult(
                                 }
                             }
                         }
+                        if (top == null && !renderedSection) {
+                            item(key = "summary_empty") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(220.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.search_no_results),
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                                        color = SearchColors.Secondary,
+                                    )
+                                }
+                            }
+                        }
                     }
                 } else {
+                    val activeKey = searchFilter?.value
                     val page = itemsPage
+                    val filterError = activeKey?.let { viewModel.errorFilterMap[it] }
+                    val filterLoading = activeKey?.let { viewModel.loadingFilterMap[it] } ?: false
                     if (page == null) {
-                        item(key = "filter_loading") {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(220.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                SearchLoadingDots()
+                        if (filterError != null && !filterLoading) {
+                            item(key = "filter_error") {
+                                SearchErrorState(
+                                    error = filterError,
+                                    onRetry = viewModel::retry,
+                                    modifier = Modifier.fillMaxWidth().height(240.dp),
+                                )
+                            }
+                        } else {
+                            item(key = "filter_loading") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(220.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    SearchLoadingDots()
+                                }
                             }
                         }
                     } else if (page.items.isEmpty()) {
@@ -356,6 +394,16 @@ fun OnlineSearchResult(
                                 onItemClick = onItemClick,
                                 onItemLongClick = onItemLongClick,
                             )
+                        }
+                        if (viewModel.isLoadingMore) {
+                            item(key = "filter_load_more") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    SearchLoadingDots()
+                                }
+                            }
                         }
                     }
                 }

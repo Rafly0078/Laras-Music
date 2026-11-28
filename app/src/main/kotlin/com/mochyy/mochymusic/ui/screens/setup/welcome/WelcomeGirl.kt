@@ -168,7 +168,7 @@ internal fun BoxScope.MochyPhoneScreen() {
             tint = Color.White.copy(alpha = 0.92f),
             modifier = Modifier
                 .fillMaxWidth(0.42f)
-                .aspectRatio(128f / 139f),
+                .aspectRatio(1f),
         )
     }
 }

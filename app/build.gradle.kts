@@ -1,3 +1,5 @@
+// Laras by PiwApiw, based on Mochy Music by realidkroo (https://github.com/realidkroo/mochy-music).
+// Identity-only fork modified 2026-11-26; GPL-3.0 and upstream notices are retained.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
@@ -19,13 +21,23 @@ plugins {
     alias(libs.plugins.protobufPlugin)
 }
 
+val branding = Properties().apply {
+    rootProject.file("branding.properties").inputStream().use { load(it) }
+}
+val repository = branding.getProperty("github.repository", "").trim()
+require(repository.isEmpty() || repository.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))) {
+    "github.repository must be empty or owner/repository"
+}
+val repositoryUrl = if (repository.isEmpty()) "" else "https://github.com/$repository"
+
 extensions.configure<ApplicationExtension> {
     namespace = "com.mochyy.mochymusic"
+    // Keep the source/module ABI namespace intact; the installed Android identity is independent.
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.mochyy.mochymusic"
+        applicationId = "com.laras.music"
         minSdk = 24
         targetSdk = 37
         versionCode = 73
@@ -33,6 +45,27 @@ extensions.configure<ApplicationExtension> {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+
+        fun brandField(name: String, value: String) {
+            buildConfigField("String", name, "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        }
+        brandField("PROJECT_GITHUB_OWNER", repository.substringBefore('/', ""))
+        brandField("PROJECT_GITHUB_REPO", repository.substringAfter('/', ""))
+        brandField("PROJECT_REPOSITORY_URL", repositoryUrl)
+        buildConfigField("boolean", "PROJECT_GITHUB_CONFIGURED", repository.isNotEmpty().toString())
+        listOf(
+            "INSTAGRAM_URL" to "instagram.url",
+            "THREADS_URL" to "threads.url",
+            "DISCORD_URL" to "discord.url",
+            "KOFI_URL" to "donation.kofi.url",
+            "SOCIABUZZ_URL" to "donation.sociabuzz.url",
+            "BUYMEACOFFEE_URL" to "donation.buymeacoffee.url",
+            "SAWERIA_URL" to "donation.saweria.url",
+            "MODULE_FEED_URL" to "modules.feed.url",
+            "MODULE_CATALOG_URL" to "modules.catalog.url",
+            "MODULE_DOCS_URL" to "modules.docs.url",
+            "PRESENCE_ASSETS_URL" to "discord.assets.url",
+        ).forEach { (field, property) -> brandField(field, branding.getProperty(property, "").trim()) }
 
         // LastFM API keys from local.properties locally, GitHub Secrets on CI. never commit them
         val lastFmKey = localProperties.getProperty("LASTFM_API_KEY") ?: System.getenv("LASTFM_API_KEY") ?: ""
@@ -124,14 +157,14 @@ extensions.configure<ApplicationExtension> {
         buildConfigField("String", "LIBREFM_API_KEY", "\"$libreFmKey\"")
         buildConfigField("String", "LIBREFM_SECRET", "\"$libreFmSecret\"")
 
-        // The Discord app Mochy signs in through (Developer Portal → your app → Application ID).
+        // The Discord application registered by this fork's maintainer.
         // Discord sends the login back to discord-<id>:/authorize/callback, so the manifest needs it too.
         // Without one, the Discord page says so instead of opening a login that can't come back.
         val discordClientId = localProperties.getProperty("DISCORD_CLIENT_ID")
             ?: System.getenv("DISCORD_CLIENT_ID") ?: ""
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
         manifestPlaceholders["discordRedirectScheme"] =
-            if (discordClientId.isNotBlank()) "discord-$discordClientId" else "mochy-discord-unset"
+            if (discordClientId.isNotBlank()) "discord-$discordClientId" else "laras-discord-unset"
 
         // the dropbox and microsoft apps cloud backups sign in through (setup in docs/notes/backup.md), a blank one shows "not set up"
         val dropboxAppKey = localProperties.getProperty("DROPBOX_APP_KEY") ?: System.getenv("DROPBOX_APP_KEY") ?: ""

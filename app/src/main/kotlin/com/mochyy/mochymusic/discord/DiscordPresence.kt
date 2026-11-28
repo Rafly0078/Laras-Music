@@ -297,14 +297,14 @@ class DiscordPresence @Inject constructor(
     private fun candidatesFor(picture: PresencePicture?): List<String> = when (picture) {
         null -> emptyList()
         is PresencePicture.Web -> listOf(picture.url)
-        is PresencePicture.Status -> listOf(PresenceImages.statusUrl(picture))
-        PresencePicture.Logo -> listOf(PresenceImages.LogoUrl)
+        is PresencePicture.Status -> listOfNotNull(PresenceImages.statusUrl(picture).takeIf { it.isNotBlank() })
+        PresencePicture.Logo -> listOfNotNull(PresenceImages.LogoUrl.takeIf { it.isNotBlank() })
         is PresencePicture.Spinning -> listOfNotNull(spinning.urlFor(picture.sourceUrl, picture.style), stillUrl(picture.sourceUrl))
         is PresencePicture.Local -> listOfNotNull(uploads.urlFor(picture.sourceUrl))
         is PresencePicture.Canvas -> listOfNotNull(
             canvasGif.urlFor(picture.title, picture.artist, picture.durationSec, picture.source, picture.fps, picture.size),
             picture.fallback?.let(::stillUrl),
-            PresenceImages.LogoUrl,
+            PresenceImages.LogoUrl.takeIf { it.isNotBlank() },
         )
     }
 

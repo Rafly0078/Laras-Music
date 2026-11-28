@@ -15,3 +15,5 @@ A Material 3 YouTube Music client for Android
 - Android Auto support
 - Personalized quick picks
 - Material 3
+
+Laras is a PiwApiw-maintained modified fork of Mochy Music by realidkroo. It is distributed under GPL-3.0 with the original source attribution and notices preserved. Laras does not yet configure its own release repository or community endpoints.

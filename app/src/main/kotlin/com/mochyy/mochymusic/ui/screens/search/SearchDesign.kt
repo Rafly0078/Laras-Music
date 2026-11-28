@@ -921,6 +921,78 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun SearchErrorState(
+    error: Throwable?,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val messageRes = remember(error) { classifySearchErrorRes(error) }
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
+        ) {
+            Text(
+                text = stringResource(messageRes),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                color = SearchColors.Secondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(SearchColors.TileHigh)
+                    .clickable(onClick = onRetry)
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.retry),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = SearchColors.Primary,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+private fun classifySearchErrorRes(error: Throwable?): Int {
+    if (error == null) return R.string.error_no_internet
+    for (cause in generateSequence(error) { it.cause }) {
+        when (cause) {
+            is com.music.innertube.OfflineModeException,
+            is java.net.UnknownHostException,
+            is java.net.ConnectException,
+            is java.net.NoRouteToHostException,
+            -> return R.string.error_no_internet
+
+            is java.net.SocketTimeoutException,
+            is io.ktor.client.network.sockets.ConnectTimeoutException,
+            is io.ktor.client.network.sockets.SocketTimeoutException,
+            is io.ktor.client.plugins.HttpRequestTimeoutException,
+            -> return R.string.error_timeout
+
+            is io.ktor.client.plugins.ClientRequestException ->
+                if (cause.response.status.value == 429) return R.string.error_rate_limited
+        }
+    }
+    return if (generateSequence(error) { it.cause }.any { it is java.io.IOException }) {
+        R.string.error_no_internet
+    } else {
+        R.string.error_unknown
+    }
+}
+
 fun Modifier.searchCardBorder(radius: Dp = 16.dp): Modifier = this.border(
     width = androidx.compose.ui.unit.Dp.Hairline,
     color = Color.White.copy(alpha = 0.05f),

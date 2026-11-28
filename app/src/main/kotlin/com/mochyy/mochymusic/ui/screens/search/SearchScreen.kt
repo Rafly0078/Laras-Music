@@ -275,6 +275,7 @@ fun SearchScreen(
                                 database.query { delete(entry) }
                             }
                         },
+                        onRetry = suggestionViewModel::retry,
                         navController = navController,
                     )
                 }
@@ -355,6 +356,8 @@ private fun SearchBrowseContent(
     topPadding: Dp = searchTopBarHeight(withTitle = true),
 ) {
     val sections by viewModel.moodAndGenres.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
     val bottomInset = LocalPlayerAwareWindowInsets.current
         .asPaddingValues()
         .calculateBottomPadding()
@@ -369,12 +372,22 @@ private fun SearchBrowseContent(
     ) {
         val list = sections
         if (list == null) {
-            item(key = "loading") {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(220.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SearchLoadingDots()
+            if (error != null && !isLoading) {
+                item(key = "error") {
+                    SearchErrorState(
+                        error = error,
+                        onRetry = viewModel::retry,
+                        modifier = Modifier.fillMaxWidth().height(220.dp),
+                    )
+                }
+            } else {
+                item(key = "loading") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(220.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        SearchLoadingDots()
+                    }
                 }
             }
         } else {
@@ -434,6 +447,7 @@ internal fun SearchActiveContent(
     onFill: (String) -> Unit,
     onSubmit: (String) -> Unit,
     onDeleteHistory: (SearchHistory) -> Unit,
+    onRetry: () -> Unit = {},
     navController: NavController,
     topPadding: Dp = searchTopBarHeight(withTitle = false),
 ) {
@@ -522,20 +536,47 @@ internal fun SearchActiveContent(
             }
 
             if (state.suggestions.isEmpty() && state.items.isEmpty()) {
-                item(key = "suggest_loading") {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(180.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        // offline there's nothing on its way: the library just has no match
-                        if (offlineMode) {
+                if (offlineMode) {
+                    item(key = "suggest_offline_empty") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(180.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
                             Text(
                                 text = stringResource(R.string.search_offline_no_matches),
                                 color = SearchColors.Secondary,
                                 fontSize = 13.sp,
                             )
-                        } else {
+                        }
+                    }
+                } else if (state.isLoading) {
+                    item(key = "suggest_loading") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(if (state.history.isEmpty()) 180.dp else 72.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
                             SearchLoadingDots()
+                        }
+                    }
+                } else if (state.hasError && state.history.isEmpty()) {
+                    item(key = "suggest_error") {
+                        SearchErrorState(
+                            error = null,
+                            onRetry = onRetry,
+                            modifier = Modifier.fillMaxWidth().height(180.dp),
+                        )
+                    }
+                } else if (state.history.isEmpty()) {
+                    item(key = "suggest_empty") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(180.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.search_no_results),
+                                color = SearchColors.Secondary,
+                                fontSize = 13.sp,
+                            )
                         }
                     }
                 }

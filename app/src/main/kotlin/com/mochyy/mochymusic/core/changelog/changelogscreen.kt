@@ -124,6 +124,11 @@ fun ChangelogScreen(
     }
 
     fun fetchChangelog(tag: String) {
+        if (!com.mochyy.mochymusic.core.updater.GithubConfigured) {
+            hasError = true
+            isLoading = false
+            return
+        }
         isLoading = true
         hasError = false
         coroutineScope.launch(Dispatchers.IO) {
@@ -139,7 +144,7 @@ fun ChangelogScreen(
                         showingCached = true
                     }
                 } else {
-                    val changelogUrl = URL("https://github.com/realidkroo/Mochy-Music/releases/download/$tag/changelog.json")
+                    val changelogUrl = URL("${com.mochyy.mochymusic.core.updater.GithubRepoUrl}/releases/download/$tag/changelog.json")
                     val connection = changelogUrl.openConnection() as HttpURLConnection
                     connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
                     connection.setRequestProperty("Accept", "application/json")
@@ -208,11 +213,12 @@ fun ChangelogScreen(
     }
 
     fun fetchOldReleases() {
+        if (!com.mochyy.mochymusic.core.updater.GithubConfigured) return
         if (isFetchingOldReleases) return
         isFetchingOldReleases = true
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                val releasesUrl = URL("https://api.github.com/repos/realidkroo/Mochy-Music/releases")
+                val releasesUrl = URL("https://api.github.com/repos/${com.mochyy.mochymusic.core.updater.GithubOwner}/${com.mochyy.mochymusic.core.updater.GithubRepo}/releases")
                 val connection = releasesUrl.openConnection() as HttpURLConnection
                 connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
                 connection.setRequestProperty("Accept", "application/vnd.github+json")

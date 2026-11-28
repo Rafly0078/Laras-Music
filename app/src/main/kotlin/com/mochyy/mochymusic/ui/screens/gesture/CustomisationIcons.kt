@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -279,12 +281,28 @@ private fun IconArt(icon: AppIcon, art: Map<Int, Painter>, picked: Boolean, modi
     val ring by animateColorAsState(if (picked) TileRingPicked else TileRing, tween(220), label = "iconRing")
     // a custom tile fades between colours as they're picked; a see-through one has nothing behind its art
     val fill by animateColorAsState(icon.background?.let { colorResource(it) } ?: Color.Transparent, tween(220), label = "iconFill")
+    val isDefaultSpotlight = icon == AppIcon.Default
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(TileSize)
             .clip(TileShape)
-            .drawBehind { drawRect(fill) }
+            .drawBehind {
+                if (isDefaultSpotlight) {
+                    drawRect(
+                        Brush.radialGradient(
+                            0f to Color(0xFF454548),
+                            0.48f to Color(0xFF242426),
+                            0.82f to Color(0xFF111113),
+                            1f to Color(0xFF070708),
+                            center = Offset(size.width * 0.19f, size.height * 0.17f),
+                            radius = size.maxDimension * 0.98f,
+                        )
+                    )
+                } else {
+                    drawRect(fill)
+                }
+            }
             .border(if (picked) 2.dp else 1.dp, ring, TileShape),
     ) {
         Image(

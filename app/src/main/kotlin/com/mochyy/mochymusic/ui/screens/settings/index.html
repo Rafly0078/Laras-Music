@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mochy Wiki</title>
-<meta name="description" content="Mochy Music's wiki: how the app works, and how to make modules for it.">
+<title>Laras Wiki</title>
+<meta name="description" content="Laras Music's wiki: how the app works, and how to make modules for it. Forked from Mochy Music by realidkroo.">
 <meta name="theme-color" content="#0e0e0f">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
 <div class="wiki">
 <aside class="side" id="side">
   <div class="side-head">
-    <div class="brand"><a class="brand-name" href="../" style="text-decoration:none"><img src="../assets/img/logo.svg" alt="" width="32" height="35">Mochy Music</a><span class="brand-sep"></span><span class="brand-sub">Docs</span></div>
+    <div class="brand"><a class="brand-name" href="../" style="text-decoration:none"><img src="../assets/img/logo.svg" alt="" width="32" height="35">Laras</a><span class="brand-sep"></span><span class="brand-sub">Docs</span></div>
     <button class="icon-btn fold press" type="button" id="sideFold" aria-label="Hide the sidebar" aria-expanded="true" aria-controls="toc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/><path class="arrow" d="m15.5 10-2 2 2 2"/></svg></button>
     <button class="icon-btn burger press" type="button" id="tocToggle" aria-label="Pages" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
@@ -38,11 +38,11 @@
 
 <article class="page" id="welcome" data-group="Beggining" data-title="Hi! start here">
 <h1>Hi!</h1>
-<p class="sub">this is mochy's wiki &lt;3</p>
-<p>hello, im the one making mochy. this wiki is where i explain how the app works and how to make your own modules for it. i tried to keep it with a lot of pictures instead of a wall of code, becuase reading code in docs is boring lol.</p>
+<p class="sub">this is Laras's wiki &lt;3</p>
+<p>hello, im PiwApiw. this wiki explains how Laras works and how to make your own modules for it. It started as a fork of Mochy Music by realidkroo; the original credits remain in About and the source notices.</p>
 <p>everything here comes from the real app, the screenshots are from the latest build. if something looks diffrent on your phone, you're probably on an older version, go update :p</p>
 <div class="cards">
-  <a class="press" href="#app-tour"><b>Using the app</b><span>a walk around mochy, page by page, with what every button does</span></a>
+  <a class="press" href="#app-tour"><b>Using the app</b><span>a walk around Laras, page by page, with what every button does</span></a>
   <a class="press" href="#modules-types"><b>Making modules</b><span>new looks, your own player, liquid glass, sources, lyrics and song info</span></a>
   <a class="press" href="#modules-first"><b>Your first module</b><span>a whole module in two minutes, one json file in a zip</span></a>
   <a class="press" href="#roadmap"><b>Roadmap</b><span>what's done and what i'm working on</span></a>
@@ -76,14 +76,14 @@
 
 <article class="page" id="install" data-group="Beggining" data-title="Installing">
 <h1>Installing</h1>
-<p class="sub">getting mochy on your phone</p>
+<p class="sub">getting Laras on your phone</p>
 <ol>
-  <li>go to the <a href="https://github.com/realidkroo/Mochy-Music/releases">releases page</a> and download the apk. <b>arm64</b> is for almost every phone, <b>universal</b> works everywhere but its bigger.</li>
-  <li>open it, android asks if you trust the source, say yes.</li>
-  <li>open mochy, it walks you thru a few steps: a username, importing (you can skip), and a check if your phone can do blur.</li>
+  <li>This checkout has no configured public Laras release endpoint yet. When PiwApiw publishes one, download the APK from that repository.</li>
+  <li>Open it; Android asks if you trust the source, say yes.</li>
+  <li>Open Laras. It walks you through a few steps: a username, importing (you can skip), and a check if your phone can do blur.</li>
 </ol>
-<div class="note">mochy works on android 8 and newer. blur and glass need android 12, additional effects may needs android 13. older phones get a plain version that still looks nice.</div>
-<p>updates show up inside the app when theres a new one, you can turn that off in app behaviour.</p>
+<div class="note">Laras works on Android 8 and newer. Blur and glass need Android 12; additional effects may need Android 13. Older phones get a plain version that still looks nice.</div>
+<p>Once a Laras release endpoint is configured, updates show up inside the app when there is a new one.</p>
 </article>
 
 <!-- ============================== USING THE APP ============================== -->
@@ -1514,7 +1514,7 @@ half4 main(float2 p) {
         { "type": "setting", "key": "panel" }
       ] },
       { "type": "playlist", "id": "PLxxxxxxxx", "title": "Late night picks", "subtitle": "40 songs" },
-      { "type": "button", "text": "Join us on Discord", "link": "https://discord.gg/NTmqVphbRY" }
+      { "type": "button", "text": "Laras community not configured", "link": "#modules-share" }
     ] }
 ]</code></pre>
 <h2>The page's own fields</h2>
@@ -2081,7 +2081,7 @@ module.exports = {
 <p class="sub">get it to other people</p>
 <div class="cards">
   <a class="press" href="#modules-github"><b>GitHub releases</b><span>publish a zip named <code>*mochyymodule*</code>, people paste your project's link, and every new release reaches them as an update button</span></a>
-  <a class="press" href="https://discord.gg/NTmqVphbRY"><b>Mochy's Bar</b><span>post the zip or the link on discord, thats where people find modules. the card at the top of the modules page goes there</span></a>
+  <a class="press" href="#modules-github"><b>Laras community not configured</b><span>This fork does not have a module-community endpoint yet.</span></a>
 </div>
 <h2>The catalog</h2>
 <p><b>settings → modules → add a module</b> lists the modules in <code>catalog.json</code>, read straight from github, so the list grows without an app update. to get listed, open a pull request adding an entry:</p>
@@ -2329,15 +2329,14 @@ unzip -l neon-night.mochyymodule.zip</code></pre>
 
 <footer class="footer">
   <div class="footer-brand">
-    <a class="brand-name" href="#welcome"><img src="../assets/img/logo.svg" alt="" width="32" height="35">Mochy Music</a>
-    <p>not affiliated by google, apple, or other.</p>
+    <a class="brand-name" href="#welcome"><img src="../assets/img/logo.svg" alt="" width="32" height="35">Laras</a>
+    <p>an independent PiwApiw fork; upstream Mochy credit remains in About.</p>
     <span class="footer-year">2026</span>
   </div>
-  <nav class="footer-links" aria-label="Mochy links">
+  <nav class="footer-links" aria-label="Laras links">
     <a href="#welcome">Docs</a>
-    <a href="https://github.com/realidkroo/Mochy-Music">Github</a>
-    <a href="https://discord.gg/NTmqVphbRY">Join discord</a>
-    <a href="https://github.com/realidkroo/Mochy-Music/releases">Download now</a>
+    <a href="#modules-types">Modules</a>
+    <span>Release repository not configured</span>
   </nav>
   <img class="footer-art" src="../assets/img/mochy-phone.webp?v=2" alt="" width="648" height="1100" loading="lazy" decoding="async">
 </footer>

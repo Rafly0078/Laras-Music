@@ -103,8 +103,8 @@
     <string name="thumbnail_corner_radius_desc">Change the corner radius of the album cover thumbnail</string>
     <string name="crop_album_art">Crop Album Art</string>
     <string name="crop_album_art_desc">Force a square aspect ratio by cropping video thumbnails</string>
-    <string name="mochy_canvas">Canvas</string>
-    <string name="mochy_canvas_desc">Show animated album covers when available</string>
+    <string name="Laras_canvas">Canvas</string>
+    <string name="Laras_canvas_desc">Show animated album covers when available</string>
     <string name="show_album_canvas">Show Album Canvas</string>
     <string name="show_album_canvas_desc">Display animated canvas in album</string>
     <string name="rotating_thumbnail">Rotating thumbnail</string>
@@ -371,14 +371,14 @@
     <string name="scrobble_account">Account</string>
     <string name="scrobble_sign_in_title">Sign in to %1$s</string>
     <string name="scrobble_sign_in_desc">Keep your listening history, stats and recommendations there</string>
-    <string name="scrobble_not_set_up">Not set up in this build of Mochy</string>
+    <string name="scrobble_not_set_up">Not set up in this build of Laras</string>
     <string name="scrobble_to">Scrobble to %1$s</string>
     <string name="scrobble_signed_in_as">Signed in as %1$s</string>
     <string name="scrobble_paused_signed_in_as">Paused. Signed in as %1$s</string>
     <string name="scrobble_open_profile">Open your profile</string>
     <string name="scrobble_open_profile_desc">Your scrobbles and stats on %1$s</string>
     <string name="scrobble_sign_out">Sign out</string>
-    <string name="scrobble_sign_out_desc">Mochy stops scrobbling to %1$s</string>
+    <string name="scrobble_sign_out_desc">Laras stops scrobbling to %1$s</string>
     <string name="scrobble_while_listening">While you listen</string>
     <string name="scrobble_now_playing">Now Playing</string>
     <string name="scrobble_now_playing_desc">Show the song you\'re on right now on your profile</string>
@@ -390,10 +390,10 @@
     </plurals>
     <string name="scrobble_plays_waiting_desc">They go out on their own once you\'re online. Tap to send now</string>
     <string name="scrobble_all_sent">All sent</string>
-    <string name="scrobble_send_later">Couldn\'t send them yet. Mochy keeps trying whenever you\'re online.</string>
+    <string name="scrobble_send_later">Couldn\'t send them yet. Laras keeps trying whenever you\'re online.</string>
     <string name="scrobble_signed_in">Signed in to %1$s as %2$s. Songs you play are scrobbled from now on.</string>
-    <string name="scrobble_signed_out">%1$s signed Mochy out. Sign in again in Settings → Integrations to keep scrobbling.</string>
-    <string name="scrobble_sign_in_body">Use your %1$s username and password. Mochy only keeps the sign-in key %1$s sends back, never your password.</string>
+    <string name="scrobble_signed_out">%1$s signed Laras out. Sign in again in Settings → Integrations to keep scrobbling.</string>
+    <string name="scrobble_sign_in_body">Use your %1$s username and password. Laras only keeps the sign-in key %1$s sends back, never your password.</string>
     <string name="scrobble_username_hint">Your %1$s username</string>
     <string name="scrobble_password_hint">Your %1$s password</string>
     <string name="scrobble_sign_in_button">Sign in</string>
@@ -408,7 +408,7 @@
     <string name="enable_scrobbling">Enable scrobbling</string>
     <string name="lastfm_now_playing">Send Now Playing</string>
     <string name="last_fm_send_likes">Send Likes/Unlikes</string>
-    <string name="last_fm_send_likes_description">Love/Unlove songs in Last.fm when they are Liked/Unliked in mochy</string>
+    <string name="last_fm_send_likes_description">Love/Unlove songs in Last.fm when they are Liked/Unliked in Laras</string>
     <string name="logging_in">Logging in…</string>
 
     <string name="scrobbling_configuration">Scrobbling Configuration</string>
@@ -449,7 +449,7 @@
     <string name="karaoke">Karaoke</string>
     <string name="apple_music_style">Apple Music</string>
     <string name="apple_music_style_letter">Apple Music V2 (Letter by Letter)</string>
-    <string name="mochy_1">mochy (Fluid)</string>
+    <string name="Laras_1">Laras (Fluid)</string>
     <string name="apple_music_lyrics_blur">Apple Music Lyrics Blur</string>
     <string name="apple_music_lyrics_blur_desc">Apply blur to inactive lyrics lines for a premium focus effect</string>
     <string name="lyrics_v2_fluid">Lyrics V2 (Fluid)</string>
@@ -479,14 +479,14 @@
     <string name="wrapped_total_artists_subtitle">unique artists</string>
     <string name="wrapped_total_songs_title">You listened to</string>
     <string name="wrapped_total_songs_subtitle">unique songs</string>
-    <string name="wrapped_intro_title">mochy</string>
+    <string name="wrapped_intro_title">Laras</string>
     <string name="wrapped_intro_subtitle">it\'s time to see what you\'ve been listening to</string>
     <string name="wrapped_intro_button">let\'s go!</string>
-    <string name="wrapped_end_thanks">Thanks for listening with mochy!</string>
+    <string name="wrapped_end_thanks">Thanks for listening with Laras!</string>
     <string name="wrapped_end_create_playlist">Create Your Wrapped Playlist</string>
     <string name="wrapped_end_creating_playlist">Creating...</string>
     <string name="wrapped_end_playlist_saved">Playlist Saved</string>
-    <string name="wrapped_logo_content_description">mochy Logo</string>
+    <string name="wrapped_logo_content_description">Laras Logo</string>
     <string name="wrapped_year">2025</string>
     <string name="wrapped_ready_title">YOUR WRAPPED IS READY!</string>
     <string name="wrapped_ready_subtitle">Time to see what you loved this year.</string>
@@ -522,15 +522,15 @@
     <string name="error_eq_apply_failed">Failed to apply EQ profile: %1$s</string>
 
     <!-- mochyEqualizer Strings -->
-    <string name="mochy_equalizer">mochyEqualizer</string>
-    <string name="mochy_equalizer_desc">Pro-grade acoustic tuning &amp; effects</string>
+    <string name="Laras_equalizer">LarasEqualizer</string>
+    <string name="Laras_equalizer_desc">Pro-grade acoustic tuning &amp; effects</string>
     <string name="eq_simple">Simple</string>
     <string name="eq_advanced">Advanced</string>
     <string name="eq_label_bass">Bass</string>
     <string name="eq_label_mid">Mids</string>
     <string name="eq_label_treble">Treble</string>
     <string name="eq_preset_flat">Flat</string>
-    <string name="eq_preset_mochy_signature">mochy Signature</string>
+    <string name="eq_preset_Laras_signature">Laras Signature</string>
     <string name="eq_preset_acoustic">Acoustic</string>
     <string name="eq_preset_spatial">3D Stage</string>
     <string name="eq_preset_bass_boost">Bass Boost</string>
@@ -547,9 +547,9 @@
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">LarasEqualizer</string>
     <string name="eq_enable_summary">Toggle professional audio processing</string>
-    <string name="eq_label_mochy">mochy Signature</string>
+    <string name="eq_label_Laras">Laras Signature</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Reset</string>
@@ -567,9 +567,9 @@
     <string name="plays">plays</string>
     <string name="casting_to">Casting to %s</string>
     <string name="progress_percent">Progress %s%%</string>
-    <string name="listening_to_mochy">Listening to mochy</string>
+    <string name="listening_to_Laras">Listening to Laras</string>
     <string name="listen_on_youtube_music">Listen on YouTube Music</string>
-    <string name="visit_mochy">Visit mochy</string>
+    <string name="visit_Laras">Visit Laras</string>
     <string name="open">Open</string>
     <string name="failed_to_create_image">Failed to create image: %s</string>
     <string name="copied_title">Copied Title</string>
@@ -586,13 +586,13 @@
     <!-- Widget strings -->
     <string name="album_art">Album art</string>
     <string name="no_song_playing">No song playing</string>
-    <string name="tap_to_open">Tap to open mochy</string>
+    <string name="tap_to_open">Tap to open Laras</string>
     <string name="previous">Previous</string>
     <string name="play_pause">Play/Pause</string>
     <string name="next">Next</string>
     <string name="like">Like</string>
     <string name="not_playing">No song playing</string>
-    <string name="tap_to_play">Tap to open mochy</string>
+    <string name="tap_to_play">Tap to open Laras</string>
     <string name="widget_description">Music player widget with playback controls</string>
     <string name="queue_widget_description">Music player with queue preview</string>
     <string name="turntable_widget_description">Circular music widget with play and like controls</string>
@@ -751,7 +751,7 @@
     <string name="crash_share_logs">Share Logs</string>
     <string name="copy_logs">Copy Logs</string>
     <string name="crash_share_title">Share crash report</string>
-    <string name="crash_report_subject">mochy Crash Report</string>
+    <string name="crash_report_subject">Laras Crash Report</string>
     <string name="crash_close">Close</string>
     <string name="crash_no_log">No crash log available</string>
 
@@ -803,7 +803,7 @@
     <string name="delete_from_history">Delete from history</string>
     <string name="re_listen">Re-listen</string>
     <string name="hold_to_recognize">Hold search icon to recognize music</string>
-    <string name="play_on_app">Play on mochy</string>
+    <string name="play_on_app">Play on Laras</string>
     <string name="recognized_track">Recognized Track</string>
 
     <!-- CSV Import Strings -->
@@ -842,14 +842,14 @@
     <string name="discord_clear_on_pause">Clear status when paused</string>
     <string name="discord_clear_on_pause_desc">Takes the song off your profile as soon as you pause, and puts it back when you play again.</string>
     <string name="discord_login_note">Opens Discord\'s own login page in your browser. Your password stays with Discord.</string>
-    <string name="discord_permissions_note">Discord\'s page also lists your friends and invites, because they come bundled with status sharing. Mochy only reads your name and picture, and shows what you\'re playing.</string>
+    <string name="discord_permissions_note">Discord\'s page also lists your friends and invites, because they come bundled with status sharing. Laras only reads your name and picture, and shows what you\'re playing.</string>
     <string name="discord_button_text_variables">Variables: {song_name}, {artist_name}, {album_name}</string>
     <string name="discord_rpc_preview">Rich Presence Preview</string>
     <string name="discord_presence">Presence</string>
     <string name="discord_connect_description">Sign in with Discord to share what you\'re listening to</string>
-    <string name="discord_playing_mochy">Playing mochy</string>
-    <string name="discord_watching_mochy">Watching mochy</string>
-    <string name="discord_competing_mochy">Competing in mochy</string>
+    <string name="discord_playing_Laras">Playing Laras</string>
+    <string name="discord_watching_Laras">Watching Laras</string>
+    <string name="discord_competing_Laras">Competing in Laras</string>
     <string name="discord_activity_name">Activity name</string>
     <string name="discord_activity_name_description">Custom name for the activity (leave empty for default)</string>
     <string name="discord_advanced_mode">Advanced mode</string>
@@ -939,7 +939,7 @@
 
     <string name="perm_required">Required</string>
     <string name="perm_permissions">Permissions</string>
-    <string name="perm_intro_text">These permissions are required for mochy to function correctly. Please grant them to proceed.</string>
+    <string name="perm_intro_text">These permissions are required for Laras to function correctly. Please grant them to proceed.</string>
 
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_desc">Know immediately when your music is playing and control it from the notification bar.</string>
@@ -949,7 +949,7 @@
 
     <string name="feat_discover">Discover</string>
     <string name="feat_features">Features</string>
-    <string name="feat_intro">Explore everything mochy has to offer for your music journey.</string>
+    <string name="feat_intro">Explore everything Laras has to offer for your music journey.</string>
 
     <string name="feat_lyrics_title">Smart Lyrics</string>
     <string name="feat_lyrics_desc">Enjoy synchronized, word-by-word lyrics for millions of songs.</string>
@@ -973,7 +973,7 @@
     <string name="welcome_update_status">Updated</string>
     <string name="welcome_update_intro">Ensuring you have the latest features and security improvements.</string>
     <string name="welcome_checking_updates">Checking for updates…</string>
-    <string name="welcome_up_to_date">mochy is up to date!</string>
+    <string name="welcome_up_to_date">Laras is up to date!</string>
     <string name="welcome_update_available">New version is available: %s</string>
     <string name="welcome_everything_ready">Everything is now up to date</string>
     <string name="commits_title">Commits</string>
@@ -1234,8 +1234,8 @@
     <!-- crossmix: the dj-style transition and how the listener can shape it -->
     <string name="crossmix_desc">DJ-style: reads each song\'s tempo, beats, key, energy and where its voice is, then picks the transition that fits and locks the two on the beat, so two voices never sing over each other</string>
     <string name="crossmix_style_title">Transition</string>
-    <string name="crossmix_style_desc">Let Mochy pick the one that fits each pair, or hear the same one every time</string>
-    <string name="crossmix_style_auto">Let Mochy choose</string>
+    <string name="crossmix_style_desc">Let Laras pick the one that fits each pair, or hear the same one every time</string>
+    <string name="crossmix_style_auto">Let Laras choose</string>
     <string name="crossmix_style_choose">Choose a transition</string>
     <string name="crossmix_length_title">Length</string>
     <string name="crossmix_length_desc">How long the two songs play together. Long blends need two songs that lock on the beat.</string>
@@ -1274,7 +1274,7 @@
     <string name="speed_only_this_song_detail">%1$s keeps this speed and pitch. Other songs play as usual.</string>
     <string name="discord_custom_pick">Choose a picture</string>
     <string name="discord_custom_change">Change picture</string>
-    <string name="discord_custom_note">Discord only shows pictures from the web, so Mochy puts yours on a free file host and shows it from there.</string>
+    <string name="discord_custom_note">Discord only shows pictures from the web, so Laras puts yours on a free file host and shows it from there.</string>
     <string name="discord_custom_failed">Couldn\'t use that picture. Try another one.</string>
     <string name="search_in_playlist">Search in this playlist…</string>
     <string name="search_in_album">Search in this album…</string>
@@ -1293,11 +1293,11 @@
     <string name="recent_search_playlist">Playlist · %1$s</string>
     <string name="recent_search_artist">Artist</string>
     <string name="recent_search_remove">Remove from recent searches</string>
-    <string name="floating_lyrics_open">Open Mochy</string>
+    <string name="floating_lyrics_open">Open Laras</string>
     <string name="floating_lyrics_close">Close</string>
     <string name="floating_lyrics_never">Don\'t show again</string>
     <string name="floating_lyrics_turned_off">Floating lyrics are off. You can turn them back on in Settings.</string>
-    <string name="floating_lyrics_permission">Let Mochy show over other apps so the lyrics can float</string>
+    <string name="floating_lyrics_permission">Let Laras show over other apps so the lyrics can float</string>
     <string name="swipe_action_library">Add or remove from library</string>
     <string name="swipe_action_details">View details</string>
     <string name="menu_ai_translation">AI translation</string>

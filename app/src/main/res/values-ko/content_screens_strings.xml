@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_app">앱 정보</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music은 조금 멋진\n음악 앱입니다.</string>
+    <string name="about_Laras_music_version">Laras | %1$s</string>
+    <string name="about_app_description">Laras는 realidkroo의 Mochy Music을 기반으로 한 독립 포크이며 Metrolist와 ViviMusic을 바탕으로 합니다. 멋을 더한 오픈 소스 음악 플레이어입니다.</string>
     <string name="about_actions">작업</string>
     <string name="about_support_me">후원해 주세요 :3 \u2192</string>
-    <string name="about_github">Mochy Music GitHub \u2192</string>
+    <string name="about_github">Laras source</string>
     <string name="about_meet_lead_dev">대표 개발자 소개</string>
-    <string name="about_we_wont_exist">이분들이 있어 Mochy가 존재합니다</string>
+    <string name="about_we_wont_exist">이분들이 있어 Laras가 존재합니다</string>
     <string name="about_and_more">더보기 \u2192</string>
     <string name="about_license">라이선스</string>
     <string name="about_more_license">라이선스 자세히 보기</string>
@@ -28,7 +28,7 @@
     <string name="update_status_failed">업데이트를 확인할 수 없습니다</string>
     <string name="update_status_offline">오프라인인가요?</string>
     <string name="update_action_try_again">다시 시도</string>
-    <string name="update_install_permission_error">Mochy의 \"알 수 없는 앱 설치\"를 허용한 후 여기에서 설치를 다시 탭하세요.</string>
+    <string name="update_install_permission_error">Laras의 \"알 수 없는 앱 설치\"를 허용한 후 여기에서 설치를 다시 탭하세요.</string>
     <string name="update_back_desc">뒤로</string>
     <string name="update_changelog">변경 내역</string>
     <string name="update_to_be_installed">설치할 버전 -</string>

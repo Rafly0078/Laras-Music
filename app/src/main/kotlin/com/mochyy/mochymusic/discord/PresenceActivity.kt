@@ -97,7 +97,7 @@ data class PresenceActivity(
                 endMs = end,
                 buttons = listOf(settings.button1, settings.button2).mapNotNull { button ->
                     PresenceText.line(button.text, track, maxLength = 32)
-                        ?.let { Link(label = it, url = button.target.linkFor(track)) }
+                        ?.let { label -> button.target.linkFor(track).takeIf { it.isNotBlank() }?.let { Link(label = label, url = it) } }
                 },
             )
         }

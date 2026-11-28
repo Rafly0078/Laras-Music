@@ -1,7 +1,6 @@
-# Draws the pictures Mochy hands to Discord for its Rich Presence: the play/pause badge with a
-# ring that fills as the song goes, and the Mochy logo. Discord fetches them straight from this
-# repo on GitHub, so after changing them, bump VERSION (Discord keeps old copies by URL) and the
-# same number in discord/PresenceImages.kt, then push.
+# Draw Laras Discord Rich Presence badges and its L-and-wave logo.
+# After changing them, bump VERSION and the matching version in discord/PresenceImages.kt.
+# Generate with: python scripts/discord_presence_images.py
 #
 #   python3 scripts/discord_presence_images.py
 
@@ -83,8 +82,8 @@ def main() -> None:
         for playing in (True, False):
             name = f"status_{'playing' if playing else 'paused'}_{step:02d}.png"
             badge(step / STEPS, playing).save(OUT / name, optimize=True)
+    logo().save(OUT / "laras.png", optimize=True)
     logo().save(OUT / "mochy.png", optimize=True)
-    print(f"wrote {2 * (STEPS + 1) + 1} images to {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

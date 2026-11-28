@@ -38,7 +38,7 @@ constructor(
 
     private suspend fun resolveLyricsProviders(): List<LyricsProvider> {
         val preferences = context.dataStore.data.first()
-        val preferred = preferences[PreferredLyricsProviderKey].toEnum(PreferredLyricsProvider.YOULYPLUS)
+        val preferred = preferences[PreferredLyricsProviderKey].toEnum(PreferredLyricsProvider.BETTER_LYRICS)
         return LyricsProviderRegistry.effectiveProviderOrder(preferences[LyricsProviderOrderKey].orEmpty(), preferred)
             .mapNotNull { LyricsProviderRegistry.getProviderByName(it) }
     }
@@ -60,9 +60,10 @@ constructor(
      * back — so a Chinese translation of an English song scored the same as the real thing and won
      * on provider order alone. Grading compares three things, in this order of importance:
      *
-     *  1. **Original script.** Decided from evidence about the song; see [pickBest].
+     *  1. **Original script.** Decided from evidence about the song; see [pickBestCandidate].
      *  2. **Timed at all.** Line or word timing beats plain text.
-     *  3. **Features.** Duet, word timing and backing vocals; more of them wins, duet counts most.
+     *  3. **Tier & features.** Apple Music (BetterLyrics) first, then YouLyPlus, then remaining
+     *     fallbacks ranked by duet, word timing and backing vocals.
      *  4. **Provider order.** Only breaks ties, unless the user turned on the order override.
      *
      * All enabled providers are queried, since the script comparison needs the full candidate set.
@@ -111,17 +112,83 @@ constructor(
         // whose answer was nearly always thrown away.
         val (lastResort, regular) = providers.withIndex()
             .partition { it.value.name == YouTubeCaptionsLyricsProvider.name }
-        var candidates = fetchIndexed(mediaMetadata, regular)
+
+        var candidates: List<ProviderCandidate> = emptyList()
+        var best: ProviderCandidate? = null
+
+        if (!orderFirst) {
+            // Default fast path: try Apple Music (BetterLyrics) + YouLyPlus (and any enabled user
+            // module) in parallel first so we don't wait on a dozen fallback providers unless needed.
+            val (primaryTier, fallbackTier) = regular.partition { (_, provider) ->
+                provider.name == BetterLyricsProvider.name ||
+                    provider.name == YouLyPlusLyricsProvider.name ||
+                    provider is ModuleLyricsProvider
+            }
+            if (primaryTier.isNotEmpty()) {
+                val primaryPick = resolvePrimaryTier(mediaMetadata, primaryTier)
+                if (primaryPick.accepted != null) {
+                    val result = LyricsWithProvider(primaryPick.accepted.lyrics, primaryPick.accepted.providerName)
+                    bestCache.put(mediaMetadata.id, result)
+                    return result
+                }
+                candidates = primaryPick.collected
+            }
+            if (fallbackTier.isNotEmpty()) {
+                candidates = candidates + fetchIndexed(mediaMetadata, fallbackTier)
+            }
+        } else {
+            candidates = fetchIndexed(mediaMetadata, regular)
+        }
+
         // picking parses every candidate's lyrics, so it runs off the main thread the player calls from
-        var best = withContext(Dispatchers.Default) { pickBest(mediaMetadata, candidates, providers.size, orderFirst) }
+        best = withContext(Dispatchers.Default) {
+            pickBestCandidate(mediaMetadata, candidates, providers.size, orderFirst)
+        }
         if (best == null && lastResort.isNotEmpty()) {
             candidates = candidates + fetchIndexed(mediaMetadata, lastResort)
-            best = withContext(Dispatchers.Default) { pickBest(mediaMetadata, candidates, providers.size, orderFirst) }
+            best = withContext(Dispatchers.Default) {
+                pickBestCandidate(mediaMetadata, candidates, providers.size, orderFirst)
+            }
         }
         if (best == null) return LyricsWithProvider(LYRICS_NOT_FOUND, "Unknown")
         val result = LyricsWithProvider(best.lyrics, best.providerName)
         bestCache.put(mediaMetadata.id, result)
         return result
+    }
+
+    private data class PrimaryTierResult(
+        val accepted: ProviderCandidate?,
+        val collected: List<ProviderCandidate>,
+    )
+
+    /**
+     * Queries Apple Music (BetterLyrics) and YouLyPlus concurrently. If Apple Music succeeds with
+     * valid timed lyrics in a compatible script, accepts it immediately without waiting for
+     * YouLyPlus or slower fallbacks; otherwise inspects YouLyPlus before falling back further.
+     */
+    private suspend fun resolvePrimaryTier(
+        mediaMetadata: MediaMetadata,
+        primaryTier: List<IndexedValue<LyricsProvider>>,
+    ): PrimaryTierResult = coroutineScope {
+        val deferreds = primaryTier.map { (order, provider) ->
+            provider.name to async(Dispatchers.Default) { fetchCandidate(mediaMetadata, provider, order) }
+        }
+        val collected = mutableListOf<ProviderCandidate>()
+        // Prioritize Apple Music (BetterLyrics), then YouLyPlus, then any active user module.
+        val priorityNames = listOf(BetterLyricsProvider.name, YouLyPlusLyricsProvider.name)
+        val orderedDeferreds = deferreds.sortedBy { (name, _) ->
+            val idx = priorityNames.indexOf(name)
+            if (idx >= 0) idx else priorityNames.size
+        }
+        for ((_, deferred) in orderedDeferreds) {
+            val candidate = deferred.await() ?: continue
+            collected += candidate
+            if (isAcceptableFastPrimary(mediaMetadata, candidate)) {
+                deferreds.forEach { (_, d) -> if (!d.isCompleted) d.cancel() }
+                return@coroutineScope PrimaryTierResult(accepted = candidate, collected = collected)
+            }
+        }
+        PrimaryTierResult(accepted = null, collected = collected)
     }
 
     /**
@@ -240,246 +307,6 @@ constructor(
      * do when the better sources have nothing - see [eligible]. Null when nothing is left to pick
      * from.
      */
-    private fun pickBest(
-        mediaMetadata: MediaMetadata,
-        candidates: List<ProviderCandidate>,
-        providerCount: Int,
-        orderFirst: Boolean,
-    ): ProviderCandidate? {
-        val metadataScript = LyricsUtils.dominantScript(
-            listOfNotNull(
-                mediaMetadata.title,
-                mediaMetadata.artists.joinToString(" ") { it.name },
-                mediaMetadata.album?.title,
-            ).joinToString(" ")
-        )
-        val referenceScript = (
-            metadataScript.takeIf(::isNative)
-                ?: candidates
-                    .filter { it.providerName in LanguageReferenceProviders }
-                    .map { it.script }
-                    .firstOrNull(::isNative)
-            )?.let { script ->
-            // All-kanji names ("米津玄師") read as Han, but so does a Japanese song's credit line.
-            // Chinese sources don't put kana into Chinese songs, so when any result has kana, the
-            // song is Japanese. Without this, a Chinese translation scored as an exact match and
-            // beat the Japanese original, along with its duet tags.
-            if (script == LyricsUtils.Script.HAN && candidates.any { it.script == LyricsUtils.Script.KANA }) {
-                LyricsUtils.Script.KANA
-            } else {
-                script
-            }
-        }
-
-        val chineseSong = isChineseSong(referenceScript, candidates)
-        val hindiSong = referenceScript == LyricsUtils.Script.DEVANAGARI ||
-            candidates.any { it.script == LyricsUtils.Script.DEVANAGARI || it.language == "hi-Latn" }
-        val songLanguage = songLanguage(referenceScript, candidates)
-        val pool = eligible(candidates, chineseSong, songLanguage)
-        if (pool.isEmpty()) return null
-
-        // what most of the sources say the song is in, asked only when the song itself doesn't say
-        val languages = languageKeys(pool)
-        val majority = if (referenceScript == null) majorityLanguage(languages, minVotes = 2) else null
-
-        val trustedNative: Set<LyricsUtils.Script> = if (referenceScript != null || majority != null) {
-            emptySet()
-        } else {
-            pool.map { it.script }
-                .filter(::isNative)
-                .groupingBy { it }
-                .eachCount()
-                .filter { (script, count) ->
-                    count >= 2 || script == LyricsUtils.Script.KANA || script == LyricsUtils.Script.HANGUL
-                }
-                .keys
-        }
-
-        return pool.withIndex().maxByOrNull { (index, c) ->
-            // hindi songs come back in devanagari from youtube and in romanised hindi from apple and musixmatch; both are the real song
-            val hindiMatch = hindiSong && (
-                c.script == LyricsUtils.Script.DEVANAGARI ||
-                    c.language == "hi-Latn" ||
-                    (c.script == LyricsUtils.Script.LATIN && c.language == null)
-                )
-            val scriptScore = when {
-                hindiMatch -> 3
-                referenceScript != null -> when {
-                    c.script == referenceScript -> 3
-                    sameLanguageFamily(c.script, referenceScript) -> 2
-                    c.script == LyricsUtils.Script.UNKNOWN -> 1
-                    else -> 0
-                }
-                majority != null -> when {
-                    languages[index] == majority -> 3
-                    c.script == LyricsUtils.Script.UNKNOWN -> 1
-                    else -> 0
-                }
-                trustedNative.isNotEmpty() -> when {
-                    c.script in trustedNative -> 2
-                    c.script == LyricsUtils.Script.UNKNOWN -> 1
-                    else -> 0
-                }
-                // Nothing points at a non-Latin original: an untrusted non-Latin result is the
-                // odd one out, not the preferred one.
-                isNative(c.script) -> 0
-                else -> 1
-            }
-            val timedScore = if (c.sync >= LyricsUtils.SyncKind.LINE) 1 else 0
-            val base = scriptScore * ScriptWeight + timedScore * TimedWeight
-
-            // with the override on, the user's sort comes straight after the language and the timing
-            if (orderFirst) return@maxByOrNull base + providerCount - c.order
-
-            // for hindi songs betterlyrics and lyricsplus beat youtube music whenever they have the song
-            val preferredBonus = if (hindiMatch && c.providerName in PreferredHindiProviders) HindiBonus else 0
-
-            // The Chinese services are the strongest sources for Chinese songs, so for one they win
-            // a tie outright, and among themselves the user's order decides
-            val orderScore = if (chineseSong && c.providerName in ChineseSources) {
-                providerCount * 2 - c.order
-            } else {
-                providerCount - c.order
-            }
-
-            base + preferredBonus + featureScore(c) * FeatureWeight + orderScore
-        }?.value
-    }
-
-    // duet 4, word timing 3, backing vocals 2: two features always beat one, and among equals the duet wins
-    private fun featureScore(c: ProviderCandidate): Int {
-        // syllable-split word timings show as gibberish word by word, so they don't count as word timing
-        val wordTimed = c.sync == LyricsUtils.SyncKind.WORD && !LyricsUtils.isSyllableSplit(c.lyrics)
-        return (if (c.hasDuet) DuetPoints else 0) +
-            (if (wordTimed) WordPoints else 0) +
-            (if (c.hasBackground) BackgroundPoints else 0)
-    }
-
-    /**
-     * What each candidate's lyrics are compared by: the language for Latin-script lyrics whose
-     * language could be told, the script for everything else. Latin lyrics whose language
-     * couldn't be told (too short, say) are taken to be in the Latin language most of the others
-     * are in, rather than counting as a language of their own.
-     */
-    private fun languageKeys(candidates: List<ProviderCandidate>): List<String> {
-        val keys = candidates.map { c ->
-            if (c.script == LyricsUtils.Script.LATIN) {
-                c.language?.let { LatinPrefix + it } ?: LyricsUtils.Script.LATIN.name
-            } else {
-                c.script.name
-            }
-        }
-        val commonLatin = keys.filter { it.startsWith(LatinPrefix) }
-            .groupingBy { it }
-            .eachCount()
-            .maxByOrNull { it.value }
-            ?.key
-        return keys.map { if (it == LyricsUtils.Script.LATIN.name && commonLatin != null) commonLatin else it }
-    }
-
-    /**
-     * The language of [keys] there are clearly the most of: at least [minVotes], and more than
-     * any other language. Null on a tie. Lyrics with no letters to tell by don't vote.
-     */
-    private fun majorityLanguage(keys: List<String>, minVotes: Int): String? {
-        val ranked = keys.filter { it != LyricsUtils.Script.UNKNOWN.name }
-            .groupingBy { it }
-            .eachCount()
-            .entries
-            .sortedByDescending { it.value }
-        val top = ranked.firstOrNull() ?: return null
-        val runnerUp = ranked.getOrNull(1)?.value ?: 0
-        return top.key.takeIf { top.value >= minVotes && top.value > runnerUp }
-    }
-
-    /**
-     * Whether the song is Chinese, which decides how far the Chinese services are believed. The
-     * song's own evidence decides when there is some ([referenceScript]: its title, artist or
-     * album, or YouTube's lyrics for this video). Without any, the other sources do: when Chinese
-     * is what most of the ones that aren't Chinese services came back in - and none in kana, since
-     * kana makes kanji Japanese - the song is Chinese, and the Chinese services are believed along
-     * with them. They don't vote themselves: they answer in Chinese for songs that aren't.
-     */
-    private fun isChineseSong(
-        referenceScript: LyricsUtils.Script?,
-        candidates: List<ProviderCandidate>,
-    ): Boolean =
-        if (referenceScript != null) {
-            referenceScript == LyricsUtils.Script.HAN
-        } else {
-            val others = candidates.filter { it.providerName !in ChineseSources }
-            candidates.none { it.script == LyricsUtils.Script.KANA } &&
-                majorityLanguage(languageKeys(others), minVotes = 1) == LyricsUtils.Script.HAN.name
-        }
-
-    /**
-     * Which candidates are picked from, in tiers - a tier is only heard when every tier above it
-     * came back empty:
-     *
-     *  1. Every source but the Chinese services (KuGou, NetEase, QQ Music) and YouTube's auto
-     *     captions; the Chinese services too for a Chinese song, since that is what they are good at.
-     *     For any other song, their word-timed lyrics join in too when they're in the song's own
-     *     language ([songLanguage]). They're often the only word timing there is for a Japanese,
-     *     Korean or English song, and kept out they lost to anyone's line-timed lyrics. Their usual
-     *     mistakes - a Chinese translation, another song with a similar name in another language -
-     *     don't pass that check.
-     *  2. The Chinese services for any other song, and then only lyrics of theirs that aren't
-     *     Chinese. They answer songs in every language with Chinese translations, or a different
-     *     song with a similar name, often enough that Chinese from them is not believed for a song
-     *     that isn't Chinese. The source picker still lists them, for anyone who wants them anyway.
-     *  3. YouTube's auto captions: speech recognition, so lyrics only when there are no lyrics.
-     */
-    private fun eligible(
-        candidates: List<ProviderCandidate>,
-        chineseSong: Boolean,
-        songLanguage: String?,
-    ): List<ProviderCandidate> {
-        val (chinese, rest) = candidates.partition { it.providerName in ChineseSources }
-        val (captions, main) = rest.partition { it.providerName == YouTubeCaptionsLyricsProvider.name }
-        val wordTimedOriginals = chinese.filter { c ->
-            c.sync == LyricsUtils.SyncKind.WORD && c.script != LyricsUtils.Script.HAN &&
-                songLanguage != null && languageKey(c, songLanguage) == songLanguage
-        }
-        return (if (chineseSong) main + chinese else main + wordTimedOriginals)
-            .ifEmpty { chinese.filter { it.script != LyricsUtils.Script.HAN } }
-            .ifEmpty { captions }
-    }
-
-    /**
-     * What language the song is sung in, as a language key (see [languageKeys]), from evidence
-     * that isn't the Chinese services': the song's own title, artist or album script, or YouTube's
-     * lyrics for the video ([referenceScript]), or else what most of the other sources came back
-     * in. Null when nothing says.
-     */
-    private fun songLanguage(referenceScript: LyricsUtils.Script?, candidates: List<ProviderCandidate>): String? {
-        if (referenceScript != null) return referenceScript.name
-        val others = candidates.filter { it.providerName !in ChineseSources && it.providerName != YouTubeCaptionsLyricsProvider.name }
-        return majorityLanguage(languageKeys(others), minVotes = 1)
-    }
-
-    /**
-     * [candidate]'s language key, read the way [songLanguage] is: kanji and kana count as one
-     * family (a kanji-only title is still a Japanese song), and Latin lyrics whose language
-     * couldn't be told take the song's, when the song is in a Latin language.
-     */
-    private fun languageKey(candidate: ProviderCandidate, songLanguage: String): String = when {
-        candidate.script == LyricsUtils.Script.LATIN ->
-            candidate.language?.let { LatinPrefix + it }
-                ?: songLanguage.takeIf { it.startsWith(LatinPrefix) || it == LyricsUtils.Script.LATIN.name }
-                ?: LyricsUtils.Script.LATIN.name
-        candidate.script == LyricsUtils.Script.KANA && songLanguage == LyricsUtils.Script.HAN.name -> songLanguage
-        else -> candidate.script.name
-    }
-
-    private fun isNative(script: LyricsUtils.Script) =
-        script != LyricsUtils.Script.LATIN && script != LyricsUtils.Script.UNKNOWN
-
-    /** Kanji-only Japanese titles read as Han; Japanese lyrics read as kana. Same song either way. */
-    private fun sameLanguageFamily(a: LyricsUtils.Script, b: LyricsUtils.Script): Boolean {
-        val cjk = setOf(LyricsUtils.Script.HAN, LyricsUtils.Script.KANA)
-        return a in cjk && b in cjk
-    }
-
     suspend fun getAllLyrics(
         mediaId: String,
         songTitle: String,
@@ -571,6 +398,12 @@ constructor(
             QQMusicLyricsProvider.name,
         )
 
+        private val FastPrimaryLatinCompatibleScripts = setOf(
+            LyricsUtils.Script.LATIN,
+            LyricsUtils.Script.KANA,
+            LyricsUtils.Script.HANGUL,
+        )
+
         /** Marks a language key as a Latin-script language: "latin:en", "latin:id". */
         private const val LatinPrefix = "latin:"
 
@@ -578,11 +411,197 @@ constructor(
         private const val WordPoints = 3
         private const val BackgroundPoints = 2
 
-        // spread so language beats timing, timing beats features, and features beat provider order
+        // spread so language beats timing, timing beats tier priority (Apple Music > YouLyPlus > fallbacks),
+        // tier priority beats feature count, and feature count beats provider order
         private const val FeatureWeight = 1_000
         private const val HindiBonus = 10_000
+        private const val FallbackProviderBonus = 20_000
+        private const val PrimaryProviderBonus = 40_000
         private const val TimedWeight = 100_000
         private const val ScriptWeight = 1_000_000
+
+        /**
+         * Returns true when a primary-tier candidate (Apple Music or YouLyPlus) can be accepted
+         * immediately without waiting for remaining fallback providers: must be timed (line or word)
+         * and written in a script compatible with the song metadata.
+         */
+        internal fun isAcceptableFastPrimary(
+            mediaMetadata: MediaMetadata,
+            candidate: ProviderCandidate,
+        ): Boolean {
+            if (candidate.sync < LyricsUtils.SyncKind.LINE) return false
+            val expectedScript = metadataNativeScript(mediaMetadata)
+            return if (expectedScript != null) {
+                candidate.script == expectedScript || sameLanguageFamily(expectedScript, candidate.script)
+            } else {
+                candidate.script in FastPrimaryLatinCompatibleScripts
+            }
+        }
+
+        /**
+         * Selects the best candidate out of [candidates].
+         *
+         * Language/script and timing always come first. When [orderFirst] is false (default),
+         * Apple Music (BetterLyrics) ranks first, YouLyPlus second, and remaining fallbacks compete
+         * by feature score ([featureScore]) and provider order.
+         */
+        internal fun pickBestCandidate(
+            mediaMetadata: MediaMetadata,
+            candidates: List<ProviderCandidate>,
+            providerCount: Int,
+            orderFirst: Boolean,
+        ): ProviderCandidate? {
+            if (candidates.isEmpty()) return null
+            val expectedScript = metadataNativeScript(mediaMetadata)
+            val referenceScript = expectedScript
+                ?: candidates.firstOrNull { it.providerName in LanguageReferenceProviders && isNative(it.script) }?.script
+            val chineseSong = isChineseSong(referenceScript, candidates)
+            val songLang = songLanguage(referenceScript, candidates)
+            val pool = eligible(candidates, chineseSong, songLang)
+            if (pool.isEmpty()) return null
+
+            val keys = languageKeys(pool)
+            val majority = majorityLanguage(keys, minVotes = 2)
+            val agreedNative = pool
+                .filter { isNative(it.script) }
+                .groupingBy { it.script }
+                .eachCount()
+                .filterValues { it >= 2 }
+                .keys
+            val hasPreferredNative = pool.any {
+                it.script == LyricsUtils.Script.KANA ||
+                    it.script == LyricsUtils.Script.HANGUL ||
+                    it.script in agreedNative
+            }
+
+            fun matchesSong(candidate: ProviderCandidate): Boolean = when {
+                referenceScript != null ->
+                    candidate.script == referenceScript || sameLanguageFamily(candidate.script, referenceScript)
+                majority != null ->
+                    languageKey(candidate, majority) == majority
+                hasPreferredNative ->
+                    candidate.script == LyricsUtils.Script.KANA ||
+                        candidate.script == LyricsUtils.Script.HANGUL ||
+                        candidate.script in agreedNative
+                else ->
+                    !isNative(candidate.script) && candidate.script != LyricsUtils.Script.UNKNOWN
+            }
+
+            return pool.maxByOrNull { c ->
+                val scriptScore = if (matchesSong(c)) ScriptWeight else 0
+                val timedScore = if (c.sync >= LyricsUtils.SyncKind.LINE) TimedWeight else 0
+                val orderScore = (providerCount - c.order).coerceAtLeast(0)
+                if (orderFirst) {
+                    scriptScore + timedScore + orderScore
+                } else {
+                    val tierBonus = when (c.providerName) {
+                        BetterLyricsProvider.name -> PrimaryProviderBonus
+                        YouLyPlusLyricsProvider.name -> FallbackProviderBonus
+                        else -> 0
+                    }
+                    val hindiBonus =
+                        if (c.script == LyricsUtils.Script.DEVANAGARI && c.providerName in PreferredHindiProviders) {
+                            HindiBonus
+                        } else {
+                            0
+                        }
+                    scriptScore + timedScore + tierBonus + hindiBonus + featureScore(c) * FeatureWeight + orderScore
+                }
+            }
+        }
+
+        private fun metadataNativeScript(mediaMetadata: MediaMetadata): LyricsUtils.Script? =
+            listOfNotNull(mediaMetadata.title, mediaMetadata.album?.title)
+                .plus(mediaMetadata.artists.map { it.name })
+                .map { LyricsUtils.dominantScript(it) }
+                .firstOrNull(::isNative)
+
+        // duet 4, word timing 3, backing vocals 2: two features always beat one, and among equals the duet wins
+        private fun featureScore(c: ProviderCandidate): Int {
+            // syllable-split word timings show as gibberish word by word, so they don't count as word timing
+            val wordTimed = c.sync == LyricsUtils.SyncKind.WORD && !LyricsUtils.isSyllableSplit(c.lyrics)
+            return (if (c.hasDuet) DuetPoints else 0) +
+                (if (wordTimed) WordPoints else 0) +
+                (if (c.hasBackground) BackgroundPoints else 0)
+        }
+
+        private fun languageKeys(candidates: List<ProviderCandidate>): List<String> {
+            val keys = candidates.map { c ->
+                if (c.script == LyricsUtils.Script.LATIN) {
+                    c.language?.let { LatinPrefix + it } ?: LyricsUtils.Script.LATIN.name
+                } else {
+                    c.script.name
+                }
+            }
+            val commonLatin = keys.filter { it.startsWith(LatinPrefix) }
+                .groupingBy { it }
+                .eachCount()
+                .maxByOrNull { it.value }
+                ?.key
+            return keys.map { if (it == LyricsUtils.Script.LATIN.name && commonLatin != null) commonLatin else it }
+        }
+
+        private fun majorityLanguage(keys: List<String>, minVotes: Int): String? {
+            val ranked = keys.filter { it != LyricsUtils.Script.UNKNOWN.name }
+                .groupingBy { it }
+                .eachCount()
+                .entries
+                .sortedByDescending { it.value }
+            val top = ranked.firstOrNull() ?: return null
+            val runnerUp = ranked.getOrNull(1)?.value ?: 0
+            return top.key.takeIf { top.value >= minVotes && top.value > runnerUp }
+        }
+
+        private fun isChineseSong(
+            referenceScript: LyricsUtils.Script?,
+            candidates: List<ProviderCandidate>,
+        ): Boolean =
+            if (referenceScript != null) {
+                referenceScript == LyricsUtils.Script.HAN
+            } else {
+                val others = candidates.filter { it.providerName !in ChineseSources }
+                candidates.none { it.script == LyricsUtils.Script.KANA } &&
+                    majorityLanguage(languageKeys(others), minVotes = 1) == LyricsUtils.Script.HAN.name
+            }
+
+        private fun eligible(
+            candidates: List<ProviderCandidate>,
+            chineseSong: Boolean,
+            songLanguage: String?,
+        ): List<ProviderCandidate> {
+            val (chinese, rest) = candidates.partition { it.providerName in ChineseSources }
+            val (captions, main) = rest.partition { it.providerName == YouTubeCaptionsLyricsProvider.name }
+            val wordTimedOriginals = chinese.filter { c ->
+                c.sync == LyricsUtils.SyncKind.WORD && c.script != LyricsUtils.Script.HAN &&
+                    songLanguage != null && languageKey(c, songLanguage) == songLanguage
+            }
+            return (if (chineseSong) main + chinese else main + wordTimedOriginals)
+                .ifEmpty { chinese.filter { it.script != LyricsUtils.Script.HAN } }
+                .ifEmpty { captions }
+        }
+
+        private fun songLanguage(referenceScript: LyricsUtils.Script?, candidates: List<ProviderCandidate>): String? {
+            if (referenceScript != null) return referenceScript.name
+            val others = candidates.filter { it.providerName !in ChineseSources && it.providerName != YouTubeCaptionsLyricsProvider.name }
+            return majorityLanguage(languageKeys(others), minVotes = 1)
+        }
+
+        private fun languageKey(candidate: ProviderCandidate, songLanguage: String): String = when {
+            candidate.script == LyricsUtils.Script.LATIN ->
+                candidate.language?.let { LatinPrefix + it }
+                    ?: songLanguage.takeIf { it.startsWith(LatinPrefix) || it == LyricsUtils.Script.LATIN.name }
+                    ?: LyricsUtils.Script.LATIN.name
+            candidate.script == LyricsUtils.Script.KANA && songLanguage == LyricsUtils.Script.HAN.name -> songLanguage
+            else -> candidate.script.name
+        }
+
+        private fun isNative(script: LyricsUtils.Script) =
+            script != LyricsUtils.Script.LATIN && script != LyricsUtils.Script.UNKNOWN
+
+        private fun sameLanguageFamily(a: LyricsUtils.Script, b: LyricsUtils.Script): Boolean {
+            val cjk = setOf(LyricsUtils.Script.HAN, LyricsUtils.Script.KANA)
+            return a in cjk && b in cjk
+        }
     }
 }
 

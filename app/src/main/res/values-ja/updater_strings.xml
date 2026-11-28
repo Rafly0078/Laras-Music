@@ -18,7 +18,7 @@
     <string name="changelog">変更履歴</string>
     <string name="making_update_ready">更新準備中(これには時間がかかることがあります)</string>
     <string name="your_app_getting_better">あなたのアプリをより良くしています…</string>
-    <string name="update_includes_features">Mochy music %1$sアップデートには便利な新機能が含まれています。　詳しくはこちらを見てください: %2$s</string>
+    <string name="update_includes_features">Laras music %1$sアップデートには便利な新機能が含まれています。　詳しくはこちらを見てください: %2$s</string>
     <string name="whats_new">新着情報</string>
     <string name="update_available">アップデート</string>
     <string name="checking_for_updates">アップデートを確認中…</string>
@@ -32,7 +32,7 @@
     <string name="mobile_network_warning">モバイルネットワーク経由、またはローミング中にアップデートをダウンロードすると、追加料金が発生する場合があります</string>
     <string name="update_size">更新容量: %1$s MB</string>
     <string name="check_internet_connection">ネット接続を確認してください</string>
-    <string name="mochy_music_version">mochy MUSIC バージョン %1$s</string>
+    <string name="Laras_music_version">Laras MUSIC バージョン %1$s</string>
     <string name="install">インストール</string>
     <string name="check_for_update">更新チェック</string>
     <string name="no_changelog_available">利用可能なアップデートはありません</string>

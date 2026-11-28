@@ -543,7 +543,7 @@ private fun UsbDriverPicker() {
         )
         Spacer(Modifier.height(8.dp))
         LabSelect(
-            options = listOf(stringResource(R.string.audiopass_usb_driver_mochy), stringResource(R.string.audiopass_usb_driver_libusb)),
+            options = listOf(stringResource(R.string.audiopass_usb_driver_Laras), stringResource(R.string.audiopass_usb_driver_libusb)),
             selectedIndex = picked,
             onSelect = { onDriver(drivers[it].name) },
             contentDescription = stringResource(R.string.audiopass_usb_driver),

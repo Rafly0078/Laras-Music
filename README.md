@@ -1,39 +1,14 @@
-<img width="1799" height="927" alt="Frame 420" src="https://github.com/user-attachments/assets/c5e1d307-ecc4-4c26-a88f-f4f468c8e434" />
+> **Laras** is a modified fork maintained by PiwApiw, based on Mochy Music by realidkroo. The original GPL-3.0 licence and source attribution are retained; see [NOTICE](NOTICE) and [LICENSE](LICENSE).
+>
+> The source code is hosted in the [public Laras repository](https://github.com/Rafly0078/Laras-Music). No downloadable APK release has been published yet. Upstream release and community links are not Laras links.
+>
+> Upstream source: [Mochy Music by realidkroo](https://github.com/realidkroo/mochy-music).
 
 <div align="center">
-
-  <sub>What is Mochy Music? its a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
-  <br/>
-<p align="center">
-<a href="https://trendshift.io/repositories/305501?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-305501" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/305501" alt="realidkroo%2FMochy-Music | Trendshift" width="250" height="55"/>
-</a>
-
-<br/>
-<p align="center">
-
-<a href="https://github.com/realidkroo/mochy-music/releases">
-    <img src="https://shieldcn.dev/github/downloads/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=fab387" alt="Downloads">
-</a>
-  <a href="https://github.com/realidkroo/mochy-music/stargazers">
-    <img src="https://shieldcn.dev/github/stars/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=f9e2af" alt="Stars">
-  </a>
-  <a href="https://github.com/realidkroo/mochy-music/network/members">
-    <img src="https://shieldcn.dev/github/forks/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=89b4fa" alt="Forks">
-      <a href="https://github.com/realidkroo/mochy-music/releases">
-    <img src="https://shieldcn.dev/badge/Android-8.0%2B-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logo=android&logoColor=94e2d5" alt="Android 8.0+">
-  </a>
-  <a href="https://github.com/realidkroo/mochy-music/releases/latest">
-    <img src="https://shieldcn.dev/github/release/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=cba6f7" alt="Release">
-  </a>
-  <a href="https://www.figma.com/board/NWTElXRZ21LaaJotjuOe8D/Untitled?node-id=0-1&t=bMsq80RJXYybjXsh-1">
-    <img src="https://shieldcn.dev/badge/Roadmap-View-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=b4befe" alt="Roadmap">
-  </a>
-  <a href="https://discord.gg/4DAafDMxZb">
-  <img src="https://shieldcn.dev/badge/Discord-Join%20Server-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logo=discord&logoColor=b4befe" alt="Mochy's Bar">
-</a>
-
-</a>
-</p>
+  <img src="assets/laras-logo.svg" alt="Laras music player logo" width="360" />
+  <br />
+  <strong>Music for Android</strong><br />
+  <sub>Maintained by PiwApiw · Android 8+ · GPL-3.0</sub>
 </div>
 
 
@@ -44,31 +19,15 @@
 
 ## Hhhh-how to install? :3
 
-1. On your phone, open the [latest release](https://github.com/realidkroo/mochy-music/releases/latest).
-2. Download the `.apk` that matches your phone. If you are not sure, pick **arm64**, that is almost every phone from the last 8 years. The **universal** one works everywhere but is bigger.
-3. Open the downloaded file. Android will ask you to allow installs from your browser or file manager, say yes (you can turn it off again after).
-4. Open Mochy. You are done, no account needed to start listening.
+No APK release is available yet. Once published, download it from the [GitHub Releases page](https://github.com/Rafly0078/Laras-Music/releases), not from an untrusted mirror.
 
-Updating works the same way: install the new apk over the old one and your library stays.
-
-> [!TIP]
-> Only download Mochy from the releases page of this repo. A random mediafire or telegram link could be a modified app, and then your logins would not be safe, pls avoid those
-
-> [!BTW]
-> We support android 7 unofficially.
+For local development, build from this source tree with the commands below. Android 8+ is supported; Android 7 is unofficial.
 
 ---
 
-## Some Prview 
+## Interface
 
-<img width="1799" height="927" alt="Frame 289" src="https://github.com/user-attachments/assets/c4c122ed-b86c-44e4-a618-417f5287bc98" />
-<img width="1799" height="927" alt="Frame 287" src="https://github.com/user-attachments/assets/186be8ac-ff3e-4e2a-ab7e-ae80bc9da7e7" />
-<img width="1799" height="927" alt="Frame 290" src="https://github.com/user-attachments/assets/c394603c-7aa7-4d78-8688-38a6c6e42232" />
-<img width="1799" height="927" alt="Frame 288" src="https://github.com/user-attachments/assets/06f5c13a-b8f1-4ecf-85aa-b17d020db5c8" />
-<img width="1799" height="927" alt="Frame 331" src="https://github.com/user-attachments/assets/71c5ee7e-75c1-479f-8075-039bab4f7fe7" />
-<img width="1799" height="927" alt="Frame 332" src="https://github.com/user-attachments/assets/e8c2084f-68ec-4959-a881-03a3b93df292" />
-<img width="1799" height="927" alt="Frame 333" src="https://github.com/user-attachments/assets/50580702-6bc9-4204-8665-b7d6c6390f78" />
-
+The inherited screens, interactions, animations, and playback features remain unchanged; this fork updates the app identity and launcher artwork.
 
 ---
 # FAQ
@@ -77,11 +36,10 @@ Q - Is it safe to log in? (read this before signing in)
 A - Tbh, you never have to log in to use this thing btw. Search, play, lyrics and downloads work without an account. Signing in is only for syncing your YouTube Music library, importing playlists from Spotify / Apple Music / Tidal, and Discord status
 
 **How the sign-in works**
-- Mochy opens the real login page of the service (for example accounts.google.com or open.spotify.com) inside the app. You type your password into **their** page, not into a Mochy form.
-- After you log in, the app keeps the session token or cookie that the service gives out, so you stay signed in. Your password is not what gets saved.
-- That session stays on your phone, in the app's private storage. Mochy has no account system of its own and does not run a server that collects logins.
-- The tokens are meant to be used only to talk to the service you signed in to (for example Spotify's own site to read your playlists).
-- The app is open source under GPL-3.0 so you do not have to take my word for it, you can always read exactly what it does with them :)
+- Laras opens the service's own sign-in page; it never sees your password.
+- Laras stores only the session token the service returns, on this phone.
+- Tokens are used only to contact the service you signed in to.
+- Laras is a GPL-3.0 fork; its upstream attribution remains in About and the bundled notices.
 
 
 Q - Pls add liquid glass
@@ -91,7 +49,7 @@ A - No, and not now. maybe in form of modules created by someone in the future
 
 Q - Monochrome/flac stream doesnt work
 
-A - The server down, its on their side not us. use other anvailable sources, join our discord
+A - The service is unavailable right now; this checkout has no Laras community endpoint.
 
 
 Q - Animation is too slow, can you speed it up?
@@ -135,18 +93,14 @@ You only need this if you want to change the code. If you just want to use the a
 - A phone with USB debugging on, or an emulator.
 
 ### Steps
-```bash
-git clone https://github.com/realidkroo/mochy-music.git
-cd mochy-music
-```
 
-1. Open the folder in Android Studio once and let it finish syncing. This also creates `local.properties` with your SDK path.
-2. Build and install on your connected phone:
+Open this checkout's root folder in Android Studio and let Gradle finish syncing. Android Studio creates `local.properties` with your SDK path.
+
+1. Build and install on your connected phone:
    ```bash
    ./build.sh --debug -i
    ```
-   First build takes a while, the next ones are much faster.
-3. Or build the apk only and install it by hand. The apk lands in `apk-generated/`:
+2. Or build an APK for manual installation:
    ```bash
    ./build.sh --debug
    adb install -r apk-generated/*-debug.apk
@@ -161,11 +115,9 @@ Handy options (see `./build.sh --help` for all of them):
 | `./build.sh -fd --release` | F-Droid flavor, without the self-update permission |
 | `./build.sh -k` | stops stuck Gradle builds |
 
-Use **debug** while you are playing around, it builds much much faster. A debug build installs next to the real app (`com.example.mochy.debug`), so it will not touch your normal install, but it is also a bit slower to run.
-
+Use **debug** while you are playing around; it builds faster. Debug installs alongside the release app as `com.laras.music.debug`, so it does not replace it.
 ### Optional keys
-Mochy builds fine without these, only the matching feature is switched off. Put them in `local.properties` (it is never committed):
-
+Laras builds without these optional API keys. Only the corresponding integration is disabled if a key is omitted. Put keys in `local.properties` (never commit it):
 ```properties
 LASTFM_API_KEY=...
 LASTFM_SECRET=...
@@ -174,35 +126,39 @@ DISCORD_CLIENT_ID=...
 
 Never commit your keys. Libre.fm works without any key.
 
+### Fork configuration
+
+Set Laras-owned public links in `branding.properties`. `github.repository` takes `owner/repository`; leave an endpoint empty until that service is available. Empty values do not redirect to the upstream developer's release, community, donation, or module services.
+
+Normal local builds do not need GitHub CLI. Publishing with `./build.sh --release -commit "release notes"` requires `github.repository`, the Git `origin`, and the GitHub CLI repository context to point to the same fork. The script refuses to publish if they do not match.
+
+Before submitting changes, compile Kotlin:
+
+```bash
+./gradlew :app:compileArm64FossDebugKotlin
+```
+
+On Windows, use `gradlew.bat :app:compileArm64FossDebugKotlin`.
+
 ### If the build fails
 - `Unresolved reference` or Hilt errors that make no sense: delete the `build/` folders and `.gradle/` and build again.
 - Stuck or weird Gradle: `./build.sh -k`, then try again.
 - Wrong Java: make sure Gradle uses JDK 21 (Android Studio → Settings → Build Tools → Gradle → Gradle JDK).
-- Still stuck? Open an [issue](https://github.com/realidkroo/mochy-music/issues) with the error text.
+The public Laras issue tracker is [here](https://github.com/Rafly0078/Laras-Music/issues). Include the complete build error when requesting help.
 
 Want to send a fix? Read [CONTRIBUTING](.github/CONTRIBUTING.md) first.
 
----
-## How to build module?
-im working on it wait
-
----
-## Wants to help? bug report? report it on issues!
-
-Or read contribute.md there
 
 ---
 ## Disclaimer
 
-Mochy is an independent, unofficial project made for personal and educational use. It is provided as is, without warranty of any kind.
+Laras is an independent, unofficial GPL-3.0 fork maintained by PiwApiw. It is provided as is, without warranty of any kind.
 
-- Mochy is a fully open source project that is created purely for educationa and personal use. thats why, we dont sell this software, or monetize it. we do not have any intent to add commercial values in the future. thanks!
-- And were deeply respect the hardwork of artist musicians ajd contwnt creators. without them there is also no mochy: i strongly suggest that you, as user, subscribe to Apple music or youtube premium, to support the creators you listen. I do not intend to hurt creator with this app.
-- It is **not affiliated with, endorsed by, or sponsored by** YouTube, YouTube Music, Google, Spotify, Apple, Last.fm, Shazam, Discord or any other service it can connect to. All names, logos and brands belong to their respective owners.
-- Mochy does not host, store or distribute any music. Everything is fetched from third-party services when you ask for it, and those services can change or stop working at any time.
-- You are responsible for how you use the app, including the terms of service of the accounts and services you connect and the copyright laws where you live.
-- Importing from other services (Spotify, etc.) uses your own account. Don't share your login data or tokens with anyone.
-- Importing music MAY need your own account with its password. WE'RE NEVER see your password.
+- Laras is free software and has no paywall or advertising plan.
+- Laras does not host, store, or distribute music. Content is fetched from third-party services when requested and may stop working.
+- It is **not affiliated with, endorsed by, or sponsored by** YouTube, YouTube Music, Google, Spotify, Apple, Last.fm, Shazam, Discord, or any other connected service.
+- You are responsible for how you use the app, including service terms and local copyright law.
+- Laras began as a modified fork of Mochy Music by realidkroo; keep the original license and attribution notices.
 
 ---
 
@@ -220,6 +176,7 @@ Forks are welcome, that's what open source is for! Just two asks:
 
 ## These incredible project helped mochy a lot! check them out too :3
 
+- **Mochy Music** by [realidkroo](https://github.com/realidkroo) ([Repository](https://github.com/realidkroo/mochy-music)) — Laras is a modified fork of this app; its original attribution and GPL-3.0 notices remain intact.
 - **ViviMusic** by [vivizzz007Z](https://github.com/vivizzz007Z) )[Their repo](https://github.com/vivizzz007/vivi-music)) -- For the base app. This app is a fork from this project.
 - **Metrolist** by [Mostafa Alagamy](https://github.com/mostafaalagamy) ([Repository](https://github.com/mostafaalagamy/Metrolist)) -- For the base framework.
 - **SimpMusic** by [maxrave-dev](https://github.com/maxrave-dev) ([Repository](https://github.com/maxrave-dev/SimpMusic)) -- For the lyrics API provider.
@@ -244,17 +201,7 @@ These are the open source apis and server we get gets its lyrics, streams and da
 - **Unison Lyrics** ([repos](https://github.com/better-lyrics/unison))
 
 ---
-## Star History
+## Laras activity
 
-<a href="https://www.star-history.com/?repos=realidkroo%2Fmochy-music&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&legend=top-left" />
- </picture>
-</a>
-
-<div align="center">
-  <sub>star the repo plssss apreciate it!!!!!</sub>
-</div>
+Release history and project statistics will appear after this fork's repository is configured.
 

@@ -144,6 +144,7 @@ fun SearchSidePane(
                 onDeleteHistory = { entry ->
                     coroutineScope.launch(Dispatchers.IO) { database.query { delete(entry) } }
                 },
+                onRetry = suggestionViewModel::retry,
                 navController = navController,
                 topPadding = searchTopBarHeight(withTitle = true),
             )

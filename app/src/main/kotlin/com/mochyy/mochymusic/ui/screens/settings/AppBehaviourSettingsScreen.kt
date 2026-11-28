@@ -279,7 +279,7 @@ private fun libraryItems(): List<SettingsItem> {
 private fun lyricsItems(): List<SettingsItem> {
     val (overridden, setOverridden) = rememberPreference(LyricsOrderOverrideKey, defaultValue = false)
     val (savedOrder, setSavedOrder) = rememberPreference(LyricsProviderOrderKey, defaultValue = "")
-    val (preferred) = rememberEnumPreference(PreferredLyricsProviderKey, defaultValue = PreferredLyricsProvider.YOULYPLUS)
+    val (preferred) = rememberEnumPreference(PreferredLyricsProviderKey, defaultValue = PreferredLyricsProvider.BETTER_LYRICS)
     val overlay = LocalZoomOutOverlayState.current
     // auto captions are only asked when nobody else has lyrics, so dragging them anywhere would change nothing
     val order = remember(savedOrder, preferred) {

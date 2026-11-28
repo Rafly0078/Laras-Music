@@ -35,13 +35,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      - name: Install Android build packages
-        run: sdkmanager --install --channel=3 "platforms;android-37" "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Validate release signing secrets
         env:

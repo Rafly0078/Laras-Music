@@ -226,11 +226,11 @@ class DownloadExporter @Inject constructor(
         val musicFolder = context.getString(R.string.storage_export_folder_music)
         val (withAlbum, loose) = songs.partition { albumTitle(it) != null }
         val out = ArrayList<Entry>()
-        withAlbum.groupBy { it.album?.id ?: albumTitle(it)!! }.values
-            .sortedBy { albumTitle(it.first())!!.lowercase() }
+        withAlbum.groupBy { it.album?.id ?: albumTitle(it).orEmpty() }.values
+            .sortedBy { albumTitle(it.first()).orEmpty().lowercase() }
             .forEach { albumSongs ->
                 val first = albumSongs.first()
-                val name = DocumentTree.safeName(albumTitle(first)!!, first.id)
+                val name = DocumentTree.safeName(albumTitle(first).orEmpty(), first.id)
                 val cover = first.album?.thumbnailUrl ?: first.song.thumbnailUrl
                 albumSongs.forEach { out += Entry(listOf(albumsFolder, name), it, cover) }
             }

@@ -366,7 +366,9 @@ class PlayerConnection(
                             )
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (_: Exception) {
+                    // player mid-rebuild; the next tick reads the fresh one
+                }
                 if (moving) {
                     kotlinx.coroutines.delay(66L)
                 } else {

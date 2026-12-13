@@ -2316,9 +2316,9 @@ class MusicService :
         }
 
         originalQueueSize = 0
-        if (queue.preloadItem != null && !blend) {
+        queue.preloadItem?.takeIf { !blend }?.let { preload ->
             // the songs the user queued stay: they follow the song picked, and the rest of its queue lands behind them
-            player.setMediaItems(listOf(queue.preloadItem!!.toMediaItem()) + manual)
+            player.setMediaItems(listOf(preload.toMediaItem()) + manual)
             player.prepare()
             player.playWhenReady = playWhenReady
         }
@@ -5348,8 +5348,8 @@ class MusicService :
         val savedRepeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
         val savedShuffleEnabled = dataStore.get(ShuffleModeKey, false)
 
-        secondaryPlayer = createExoPlayer()
-        val secPlayer = secondaryPlayer!!
+        val secPlayer = createExoPlayer()
+        secondaryPlayer = secPlayer
         secPlayer.addListener(secondaryPlayerListener)
 
         load(secPlayer)
@@ -5572,8 +5572,9 @@ class MusicService :
                 old.copy(codec = old.codec ?: codec, sampleRate = sampleRate ?: old.sampleRate)
             } else StreamFacts(codec = codec, sampleRate = sampleRate)
             // HE-AAC's container can give its core's rate; the decoder plays it at twice that
-            val facts = if (merged.codec == "HE-AAC" && (merged.sampleRate ?: 0) in 1..24_000) {
-                merged.copy(sampleRate = merged.sampleRate!! * 2)
+            val rate = merged.sampleRate
+            val facts = if (merged.codec == "HE-AAC" && rate != null && rate in 1..24_000) {
+                merged.copy(sampleRate = rate * 2)
             } else merged
             if (facts == old) all else all + (mediaId to facts)
         }

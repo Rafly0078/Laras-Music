@@ -2,7 +2,7 @@
 <resources>
     <!-- About Sheet -->
     <string name="about_app">About app</string>
-    <string name="about_mochy_music_version">Laras | %1$s</string>
+    <string name="about_laras_music_version">Laras | %1$s</string>
     <string name="about_app_description">Laras is an independent fork of Mochy Music by realidkroo, built on Metrolist and ViviMusic. An open-source music player, made kinda cool.</string>
     <string name="about_actions">Actions</string>
     <string name="about_support_me">Support me please :3 \u2192</string>

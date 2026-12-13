@@ -105,7 +105,7 @@
     <string name="tv_link_pairing">Conectando…</string>
     <string name="tv_link_channel">Conexão com a TV</string>
 
-    <!-- the tv's mochy page -->
+    <!-- the tv's laras page -->
     <string name="tv_Laras">Laras</string>
     <string name="tv_Laras_version">Versão %1$s</string>
     <string name="tv_Laras_link_phone">Conecte seu celular para transferir sua biblioteca</string>

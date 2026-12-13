@@ -137,7 +137,7 @@
     <string name="modules_file_not_signed">Este módulo executa código próprio, por isso precisa ser assinado com a mesma chave do seu Laras. Esta cópia não foi assinada dessa forma. Obtenha a versão criada para sua compilação do Laras.</string>
     <string name="modules_code_broken">O código deste módulo não foi iniciado. Talvez tenha sido criado para outra versão do Laras.</string>
     <string name="modules_github_no_release">Esse projeto do GitHub ainda não publicou uma versão. Peça à pessoa que o criou para publicar uma versão com o arquivo .zip do módulo anexado.</string>
-    <string name="modules_github_no_module">A versão mais recente não contém um módulo. O Laras procura um arquivo .zip com \"mochyymodule\" no nome, como glass.mochyymodule.zip.</string>
+    <string name="modules_github_no_module">A versão mais recente não contém um módulo. O Laras procura um arquivo .zip com \"larasymodule\" no nome, como glass.larasymodule.zip.</string>
     <string name="skin_customise_row">Personalizar %1$s</string>
     <string name="skin_customise_title">Personalizar</string>
     <string name="skin_audio_lossy">Com perdas</string>
@@ -193,7 +193,7 @@
     <string name="module_browser_fetch_failed">Não foi possível baixar %1$s. Tente novamente daqui a pouco.</string>
     <string name="module_browser_locked_note">%1$s é um módulo pago. Obtenha-o no Laras’s Bar e volte aqui para adicioná-lo.</string>
     <string name="module_browser_sign_out">Sair do navegador</string>
-    <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Mochy's -->
+    <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Laras's -->
     <string name="module_page_play">Reproduzir</string>
     <string name="module_page_shuffle">Aleatório</string>
     <string name="module_page_original">Abrir página do Laras</string>

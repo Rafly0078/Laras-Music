@@ -74,7 +74,7 @@
 
     <!-- the webdav sheet -->
     <string name="webdav_title">Conectar a um servidor WebDAV</string>
-    <string name="webdav_body">Os backups serão salvos em uma pasta Mochy Backups neste endereço. Sua senha permanece neste celular e nunca é incluída em um backup.</string>
+    <string name="webdav_body">Os backups serão salvos em uma pasta Laras Backups neste endereço. Sua senha permanece neste celular e nunca é incluída em um backup.</string>
     <string name="webdav_address">Endereço do servidor</string>
     <string name="webdav_address_hint">https://cloud.example.com/remote.php/dav/files/you/</string>
     <string name="webdav_username_hint">Seu nome de usuário</string>

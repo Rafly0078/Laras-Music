@@ -31,7 +31,7 @@ require(repository.isEmpty() || repository.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-
 val repositoryUrl = if (repository.isEmpty()) "" else "https://github.com/$repository"
 
 extensions.configure<ApplicationExtension> {
-    namespace = "com.mochyy.mochymusic"
+    namespace = "com.laras.music"
     // Keep the source/module ABI namespace intact; the installed Android identity is independent.
     compileSdk = 37
     ndkVersion = "27.0.12077973"

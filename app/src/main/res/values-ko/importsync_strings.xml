@@ -85,8 +85,8 @@
     <string name="import_link_deezer_desc">길이 제한 없이 공개 재생목록 및 앨범</string>
     <string name="import_link_youtube_desc">검색 없이 재생목록과 앨범의 정확한 곡 가져오기</string>
     <string name="import_providers_file_header">파일에서</string>
-    <string name="import_mochy_backup_title">Laras 백업</string>
-    <string name="import_mochy_backup_desc">Laras CSV로 내보낸 CSV 파일입니다. 정확한 곡을 복원합니다</string>
+    <string name="import_laras_backup_title">Laras 백업</string>
+    <string name="import_laras_backup_desc">Laras CSV로 내보낸 CSV 파일입니다. 정확한 곡을 복원합니다</string>
     <string name="import_tunemymusic_csv_desc">비공개 재생목록, 좋아요 표시한 곡 및 기타 모든 서비스</string>
     <string name="import_providers_other_header">다른 서비스</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

@@ -6,8 +6,8 @@
         android:shortcutId="search"
         android:shortcutShortLabel="@string/search">
         <intent
-            android:action="com.mochyy.mochymusic.action.SEARCH"
-            android:targetClass="com.mochyy.mochymusic.MainActivity"
+            android:action="com.laras.music.action.SEARCH"
+            android:targetClass="com.laras.music.MainActivity"
             android:targetPackage="com.laras.music.debug" />
     </shortcut>
     <shortcut
@@ -16,8 +16,8 @@
         android:shortcutId="library"
         android:shortcutShortLabel="@string/filter_library">
         <intent
-            android:action="com.mochyy.mochymusic.action.LIBRARY"
-            android:targetClass="com.mochyy.mochymusic.MainActivity"
+            android:action="com.laras.music.action.LIBRARY"
+            android:targetClass="com.laras.music.MainActivity"
             android:targetPackage="com.laras.music.debug" />
     </shortcut>
 </shortcuts>

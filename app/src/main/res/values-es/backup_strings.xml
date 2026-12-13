@@ -79,7 +79,7 @@
 
     <!-- hoja webdav -->
     <string name="webdav_title">Conectar un servidor WebDAV</string>
-    <string name="webdav_body">Las copias irán a una carpeta Mochy Backups en esta dirección.</string>
+    <string name="webdav_body">Las copias irán a una carpeta Laras Backups en esta dirección.</string>
     <string name="webdav_address">Dirección del servidor</string>
     <string name="webdav_address_hint">https://cloud.ejemplo.com/remote.php/dav/files/usuario/</string>
     <string name="webdav_username_hint">Tu usuario</string>

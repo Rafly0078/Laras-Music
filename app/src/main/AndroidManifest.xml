@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- the floating lyrics pill, only asked for when someone turns it on -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- lets android auto draw mochy's own player from the media session -->
+    <!-- lets android auto draw laras's own player from the media session -->
     <uses-permission android:name="androidx.car.app.MEDIA_TEMPLATES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -31,7 +31,7 @@
     <!-- Optional: If you also need to scan for Bluetooth devices -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 
-    <!-- Library > Local: lets Mochy find the songs already on the phone. Android 13 has its own
+    <!-- Library > Local: lets Laras find the songs already on the phone. Android 13 has its own
          audio permission; older phones need the general storage one. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -60,7 +60,7 @@
         </intent>
         <!-- source modules installed as their own app (modules/SourceModules.kt) -->
         <intent>
-            <action android:name="com.mochyy.mochymusic.SOURCE_MODULE" />
+            <action android:name="com.laras.music.SOURCE_MODULE" />
         </intent>
         <!-- the song share sends straight to these three -->
         <package android:name="com.instagram.android" />
@@ -1020,9 +1020,9 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
-        <!-- local songs' covers for Android Auto, widgets and the lock screen, which can't open files in Mochy's own folder; read only, covers folder only -->
+        <!-- local songs' covers for Android Auto, widgets and the lock screen, which can't open files in Laras's own folder; read only, covers folder only -->
         <provider
-            android:name="com.mochyy.mochymusic.importer.LocalArtworkProvider"
+            android:name="com.laras.music.importer.LocalArtworkProvider"
             android:authorities="${applicationId}.localartwork"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
@@ -1067,7 +1067,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="mochy-backup" />
+                <data android:scheme="laras-backup" />
             </intent-filter>
         </activity>
 
@@ -1086,7 +1086,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="mochy-modules" android:host="signed-in" />
+                <data android:scheme="laras-modules" android:host="signed-in" />
             </intent-filter>
         </activity>
 
@@ -1107,9 +1107,9 @@
             </intent-filter>
         </service>
 
-        <!-- mochy's own android auto screens: tabs, lists, the player and lyrics, all from google's car templates -->
+        <!-- laras's own android auto screens: tabs, lists, the player and lyrics, all from google's car templates -->
         <service
-            android:name=".car.MochyCarAppService"
+            android:name=".car.LarasCarAppService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -1118,7 +1118,7 @@
             </intent-filter>
         </service>
 
-        <!-- "hey google, play … on mochy" on the phone: the assistant only offers apps that take this intent with no data, and the phone is often locked in the car -->
+        <!-- "hey google, play … on laras" on the phone: the assistant only offers apps that take this intent with no data, and the phone is often locked in the car -->
         <activity
             android:name=".playback.voice.VoicePlayActivity"
             android:exported="true"
@@ -1134,7 +1134,7 @@
             </intent-filter>
         </activity>
 
-        <!-- keeps a paired tv able to reach this phone while mochy is closed -->
+        <!-- keeps a paired tv able to reach this phone while laras is closed -->
         <service
             android:name=".link.phone.PhoneLinkService"
             android:exported="false"
@@ -1181,9 +1181,9 @@
             android:label="@string/widget_music_player">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.mochyy.mochymusic.widget.PLAY_PAUSE" />
-                <action android:name="com.mochyy.mochymusic.widget.LIKE" />
-                <action android:name="com.mochyy.mochymusic.widget.UPDATE_WIDGET" />
+                <action android:name="com.laras.music.widget.PLAY_PAUSE" />
+                <action android:name="com.laras.music.widget.LIKE" />
+                <action android:name="com.laras.music.widget.UPDATE_WIDGET" />
             </intent-filter>
 
             <meta-data
@@ -1198,9 +1198,9 @@
             android:label="@string/widget_turntable">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.mochyy.mochymusic.widget.TURNTABLE_PLAY_PAUSE" />
-                <action android:name="com.mochyy.mochymusic.widget.TURNTABLE_LIKE" />
-                <action android:name="com.mochyy.mochymusic.widget.UPDATE_TURNTABLE_WIDGET" />
+                <action android:name="com.laras.music.widget.TURNTABLE_PLAY_PAUSE" />
+                <action android:name="com.laras.music.widget.TURNTABLE_LIKE" />
+                <action android:name="com.laras.music.widget.UPDATE_TURNTABLE_WIDGET" />
             </intent-filter>
 
             <meta-data
@@ -1251,7 +1251,7 @@
         <!-- Google Cast Options Provider -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.mochyy.mochymusic.cast.CastOptionsProvider" />
+            android:value="com.laras.music.cast.CastOptionsProvider" />
     </application>
 
 </manifest>

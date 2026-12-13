@@ -137,7 +137,7 @@
     <string name="modules_file_not_signed">이 모듈은 자체 코드를 실행하므로 Laras와 같은 키로 서명해야 하지만 이 파일의 서명은 일치하지 않습니다. 현재 Laras 빌드용 모듈을 받으세요.</string>
     <string name="modules_code_broken">모듈 코드를 시작하지 못했습니다. 다른 Laras 버전용으로 제작되었을 수 있습니다.</string>
     <string name="modules_github_no_release">해당 GitHub 프로젝트에 아직 릴리즈가 없습니다. 제작자에게 모듈의 .zip을 첨부한 릴리즈 게시를 요청하세요.</string>
-    <string name="modules_github_no_module">최신 릴리즈에 모듈이 없습니다. Laras는 glass.mochyymodule.zip처럼 이름에 \"mochyymodule\"이 포함된 .zip을 찾습니다.</string>
+    <string name="modules_github_no_module">최신 릴리즈에 모듈이 없습니다. Laras는 glass.larasymodule.zip처럼 이름에 \"larasymodule\"이 포함된 .zip을 찾습니다.</string>
     <string name="skin_customise_row">%1$s 맞춤 설정</string>
     <string name="skin_customise_title">맞춤 설정</string>
     <string name="skin_audio_lossy">손실</string>

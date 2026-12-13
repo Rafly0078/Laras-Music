@@ -74,7 +74,7 @@
 
     <!-- the webdav sheet -->
     <string name="webdav_title">Connect a WebDAV server</string>
-    <string name="webdav_body">Backups go into a Mochy Backups folder at this address. Your password stays on this phone and never goes into a backup.</string>
+    <string name="webdav_body">Backups go into a Laras Backups folder at this address. Your password stays on this phone and never goes into a backup.</string>
     <string name="webdav_address">Server address</string>
     <string name="webdav_address_hint">https://cloud.example.com/remote.php/dav/files/you/</string>
     <string name="webdav_username_hint">Your username</string>

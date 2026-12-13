@@ -30,13 +30,13 @@
             path="module_browser.xml" />
         <exclude
             domain="sharedpref"
-            path="mochy_link_tvs.xml" />
+            path="laras_link_tvs.xml" />
         <exclude
             domain="sharedpref"
             path="tv_profiles.xml" />
         <exclude
             domain="sharedpref"
-            path="mochy_link.xml" />
+            path="laras_link.xml" />
         <exclude
             domain="sharedpref"
             path="musixmatch.xml" />
@@ -74,13 +74,13 @@
             path="module_browser.xml" />
         <exclude
             domain="sharedpref"
-            path="mochy_link_tvs.xml" />
+            path="laras_link_tvs.xml" />
         <exclude
             domain="sharedpref"
             path="tv_profiles.xml" />
         <exclude
             domain="sharedpref"
-            path="mochy_link.xml" />
+            path="laras_link.xml" />
         <exclude
             domain="sharedpref"
             path="musixmatch.xml" />

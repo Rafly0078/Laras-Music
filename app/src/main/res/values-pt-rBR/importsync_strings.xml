@@ -95,8 +95,8 @@
     <string name="import_link_youtube_desc">Playlists e álbuns, com correspondência exata das faixas, sem pesquisa</string>
     <string name="import_link_soundcloud_desc">Playlists e álbuns públicos</string>
     <string name="import_providers_file_header">De um arquivo</string>
-    <string name="import_mochy_backup_title">Backup do Laras</string>
-    <string name="import_mochy_backup_desc">Um CSV criado por Exportar para CSV do Laras. Restaura as músicas exatas.</string>
+    <string name="import_laras_backup_title">Backup do Laras</string>
+    <string name="import_laras_backup_desc">Um CSV criado por Exportar para CSV do Laras. Restaura as músicas exatas.</string>
     <string name="import_tunemymusic_csv_desc">Playlists privadas, músicas curtidas e qualquer outro serviço</string>
     <string name="import_providers_other_header">Outros serviços</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

@@ -95,8 +95,8 @@
     <string name="import_link_youtube_desc">Listas de reproducción y álbumes de canciones exactas</string>
     <string name="import_link_soundcloud_desc">Listas públicas y álbumes</string>
     <string name="import_providers_file_header">Desde un archivo</string>
-    <string name="import_mochy_backup_title">Copia de seguridad de Laras</string>
-    <string name="import_mochy_backup_desc">Archivo CSV generado al exportar a Laras CSV. Restaura canciones exactas</string>
+    <string name="import_laras_backup_title">Copia de seguridad de Laras</string>
+    <string name="import_laras_backup_desc">Archivo CSV generado al exportar a Laras CSV. Restaura canciones exactas</string>
     <string name="import_tunemymusic_csv_desc">Listas privadas, canciones que te gustan y cualquier otro servicio</string>
     <string name="import_providers_other_header">Otros servicios</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

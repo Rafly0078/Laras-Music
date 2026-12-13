@@ -137,7 +137,7 @@
     <string name="modules_file_not_signed">Bu modül kendi kodunu çalıştırıyor, bu yüzden senin Laras\'nle aynı anahtarla imzalanmış olmalı, bu kopya değil. Laras\'nin senin derlemen için yapılmış olanını al.</string>
     <string name="modules_code_broken">Bu modülün kodu başlamadı. Farklı bir Laras sürümü için yapılmış olabilir.</string>
     <string name="modules_github_no_release">O GitHub projesi henüz bir sürüm yayınlamamış. Yapan kişiden modülün .zip dosyasını içeren bir sürüm yayınlamasını iste.</string>
-    <string name="modules_github_no_module">En yeni sürümde modül yok. Laras adında \"mochyymodule\" geçen bir .zip arar, örneğin glass.mochyymodule.zip.</string>
+    <string name="modules_github_no_module">En yeni sürümde modül yok. Laras adında \"larasymodule\" geçen bir .zip arar, örneğin glass.larasymodule.zip.</string>
     <string name="skin_customise_row">%1$s kişiselleştir</string>
     <string name="skin_customise_title">Kişiselleştir</string>
     <string name="skin_audio_lossy">Kayıplı</string>

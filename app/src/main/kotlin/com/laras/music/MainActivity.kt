@@ -164,7 +164,6 @@ import com.laras.music.constants.SlimNavBarKey
 import com.laras.music.constants.StopMusicOnTaskClearKey
 
 import com.laras.music.core.updater.getAutoUpdateCheckSetting
-import com.laras.music.core.updater.isNewerVersion
 import com.laras.music.core.updater.saveUpdateAvailableState
 import com.laras.music.core.updater.getUpdateNotificationsSetting
 import android.util.Log

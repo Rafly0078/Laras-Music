@@ -1732,7 +1732,6 @@ val LocalSyncUtils = staticCompositionLocalOf<SyncUtils> { error("No SyncUtils p
 val LocalCropAlbumArt = compositionLocalOf { false }
 val LocalGridItemSize = compositionLocalOf { GridItemSize.BIG }
 val LocalSwipeToSong = compositionLocalOf { false }
-val LocalIsPlayerExpanded = compositionLocalOf { false }
 
 /**
  * Colour extracted from the current track's artwork.

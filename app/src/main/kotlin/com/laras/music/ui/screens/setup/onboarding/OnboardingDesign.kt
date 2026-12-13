@@ -332,4 +332,3 @@ internal fun OnbToggleCard(
 }
 
 /** soft fade at the bottom of scrolling content so it slides under the buttons instead of ending in a hard line */
-internal val BottomFade = Brush.verticalGradient(listOf(Color.Transparent, Onb.Page))

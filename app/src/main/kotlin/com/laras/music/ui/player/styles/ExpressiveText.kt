@@ -1208,4 +1208,3 @@ private fun DrawScope.drawLetters(cell: WordCell, scale: Float, litFrom: Float, 
 /** sp to the matching pixel size of a Dp, for the few sizes that are laid out by hand */
 internal fun Dp.asSp(density: androidx.compose.ui.unit.Density): TextUnit = with(density) { this@asSp.toSp() }
 
-internal val LyricsBase = 46.sp

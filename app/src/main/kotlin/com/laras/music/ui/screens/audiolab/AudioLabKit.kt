@@ -460,17 +460,6 @@ fun LabSegmented(
     }
 }
 
-/** the 32dp light circle with a dark glyph that laras's settings rows lead with */
-@Composable
-fun LabGlyph(iconRes: Int, modifier: Modifier = Modifier, size: Dp = 32.dp) {
-    Box(
-        modifier = modifier.size(size).clip(CircleShape).background(Color(0xFFE5E5EA)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(iconRes), null, tint = Color.Black, modifier = Modifier.size(size * 0.55f))
-    }
-}
-
 /** dims a section while what it belongs to is off, without removing it */
 fun Modifier.dimmedWhen(off: Boolean, alpha: Float): Modifier = graphicsLayer { this.alpha = if (off) alpha else 1f }
 

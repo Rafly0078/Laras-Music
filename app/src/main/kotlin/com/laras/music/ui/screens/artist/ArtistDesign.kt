@@ -813,22 +813,3 @@ internal fun ArtistTopBar(
         }
     }
 }
-
-/** stand-ins for the header while YouTube answers */
-@Composable
-internal fun ArtistHeaderBones(modifier: Modifier = Modifier) {
-    com.laras.music.ui.component.BonesHost(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = PlaylistInset - 4.dp)) {
-            com.laras.music.ui.component.Bone(width = ArtistAvatarSize, height = ArtistAvatarSize, shape = CircleShape)
-            Spacer(Modifier.height(16.dp))
-            com.laras.music.ui.component.Bone(width = 190.dp, height = 30.dp)
-            Spacer(Modifier.height(8.dp))
-            com.laras.music.ui.component.Bone(width = 150.dp, height = 10.dp)
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                com.laras.music.ui.component.Bone(width = 92.dp, height = 33.dp, shape = RoundedCornerShape(50))
-                com.laras.music.ui.component.Bone(width = 33.dp, height = 33.dp, shape = CircleShape)
-            }
-        }
-    }
-}

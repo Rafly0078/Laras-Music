@@ -51,17 +51,3 @@ fun BlurredCoverPicture(url: String?, modifier: Modifier = Modifier) {
 }
 
 // a playing video or animated cover, blurred live at a quarter of the size, for the sharp one to fade into
-@Composable
-fun BlurredLiveCover(glass: GlassState, modifier: Modifier = Modifier) {
-    val radiusPx = with(LocalDensity.current) { LiveBlur.toPx() }
-    DownscaledBlur(
-        radius = { radiusPx },
-        tileMode = android.graphics.Shader.TileMode.CLAMP,
-        mask = null,
-        modifier = modifier,
-    ) { _ ->
-        val node = glass.renderNode ?: return@DownscaledBlur
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !glassNodeHasContent(node)) return@DownscaledBlur
-        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
-    }
-}

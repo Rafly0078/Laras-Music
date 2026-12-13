@@ -838,7 +838,6 @@ private const val SwellReleaseFraction = 0.12f
 internal val MotionBleed = 10.dp
 
 /** Room around a row for its zoom, lift and glow, so the row's damage boundary never cuts them. */
-private val DamageBleed = 24.dp
 
 /** Transforms closer than this (px) are drawn as one piece. */
 private const val MergeEpsilonPx = 0.1f

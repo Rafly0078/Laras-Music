@@ -86,7 +86,6 @@ private val HomeRankStyleCache = headingTextStyle(
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
 private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
-private val HomeRowShape = RoundedCornerShape(14.dp)
 val HomeRowHeight = 54.dp
 
 /**

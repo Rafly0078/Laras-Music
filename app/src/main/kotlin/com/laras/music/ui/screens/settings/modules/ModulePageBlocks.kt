@@ -88,66 +88,6 @@ private fun PageCover(block: PageBlock.Cover, cover: String?) {
     }
 }
 
-/** the songs, a screenful first and more on a tap, so a long playlist never builds every row on the frame the page opens */
-@Composable
-private fun PageSongs(block: PageBlock.Songs, subject: PageSubject) {
-    val connection = LocalPlayerConnection.current
-    val playing by (connection?.mediaMetadata ?: NoSong).collectAsState()
-    val songs = subject.songs.take(block.limit)
-    var shown by rememberSaveable { mutableIntStateOf(FirstRows) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        songs.take(shown).forEachIndexed { index, song ->
-            SongRow(index, song, block, active = song.id == playing?.id) {
-                connection?.playQueue(ListQueue(title = subject.title.ifBlank { null }, items = songs.map { it.toMediaItem() }, startIndex = index))
-            }
-        }
-        if (songs.size > shown) {
-            PillButton(text = stringResource(R.string.module_page_more_songs), filled = false, onClick = { shown += MoreRows })
-        }
-    }
-}
-
-@Composable
-private fun SongRow(index: Int, song: MediaMetadata, block: PageBlock.Songs, active: Boolean, onClick: () -> Unit) {
-    val accent = MaterialTheme.colorScheme.primary
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(LabColors.Card)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        if (block.numbers) {
-            Text(
-                (index + 1).toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                color = if (active) accent else LabColors.Secondary, modifier = Modifier.width(28.dp),
-            )
-        }
-        if (block.covers) {
-            AsyncImage(
-                model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(block.corner)).background(LabColors.Row),
-            )
-            Spacer(Modifier.width(12.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                color = if (active) accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp,
-                color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (song.duration > 0) {
-            Text(makeTimeString(song.duration * 1000L), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
-        }
-    }
-}
-
 /** play, shuffle, laras's own page, or the module's player; a button with nothing to do here isn't shown */
 @Composable
 private fun PageControlButton(block: PageBlock.Control, page: PageContext) {

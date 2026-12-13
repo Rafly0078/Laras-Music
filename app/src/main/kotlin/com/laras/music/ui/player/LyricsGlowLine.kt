@@ -1448,10 +1448,10 @@ private fun BackingVocalLine(
             .graphicsLayer { alpha = expand.floatValue.coerceIn(0f, 1f) },
     ) {
 
-        if (useSweep) {
+        if (useSweep && words != null) {
             KaraokeSweepText(
                 text = text,
-                words = words!!,
+                words = words,
                 positionProvider = positionProvider,
                 waveAmplitudeProvider = waveAmplitudeProvider,
                 baseColor = { color().copy(alpha = ActiveUnsungAlpha) },

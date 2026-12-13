@@ -580,10 +580,10 @@ private fun TickerLine(
                 .wrapContentWidth(align = Alignment.Start, unbounded = true)
                 .graphicsLayer { translationX = -scroll.floatValue },
         ) {
-            if (karaoke) {
+            if (karaoke && words != null) {
                 KaraokeSweepText(
                     text = text,
-                    words = words!!,
+                    words = words,
                     positionProvider = positionProvider,
                     waveAmplitudeProvider = { if (waveEnabled) 1f else 0f },
                     riseAmplitudeProvider = { 1f },

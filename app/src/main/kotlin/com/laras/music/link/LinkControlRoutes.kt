@@ -15,8 +15,7 @@ import com.laras.music.extensions.togglePlayPause
 import com.laras.music.playback.PlayerConnection
 import com.laras.music.playback.queues.ListQueue
 import com.laras.music.utils.dataStore
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import com.laras.music.utils.get
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
@@ -141,7 +140,7 @@ internal class LinkControlRoutes(
         }
         val songId = json.optJSONObject("song")?.optString("id")
         val liked = songId?.let { id -> runCatching { connection.database.getSongByIdBlocking(id)?.song?.liked }.getOrNull() } == true
-        val style = runBlocking { context.dataStore.data.first()[PlayerStyleKey] }
+        val style = context.dataStore[PlayerStyleKey]
         return json
             .put("liked", liked)
             .put("style", style ?: PlayerStyle.FLAGSHIP.name)

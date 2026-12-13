@@ -32,7 +32,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -57,10 +56,10 @@ internal class LinkSettings(context: Context) {
         all().filter { !(tv && it.phoneOnly) }
     }
 
-    // called from a link server thread, so the wait for the settings store is fine here
-    fun read(): JSONArray = runBlocking {
-        val prefs = context.dataStore.data.first()
-        JSONArray(available.map { it.toJson(context, prefs, audioLab) })
+    // called from a link server thread; reads come from PreferencesCache, no disk wait after warm-up
+    fun read(): JSONArray {
+        val prefs = com.laras.music.utils.PreferencesCache.current(context.dataStore)
+        return JSONArray(available.map { it.toJson(context, prefs, audioLab) })
     }
 
     // false when the key is unknown here or the value doesn't fit it

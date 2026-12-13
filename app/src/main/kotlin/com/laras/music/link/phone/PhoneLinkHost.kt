@@ -25,6 +25,7 @@ import com.laras.music.link.LinkResponse
 import com.laras.music.link.LinkWire
 import com.laras.music.playback.DownloadUtil
 import com.laras.music.utils.dataStore
+import com.laras.music.utils.get
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,10 +35,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import timber.log.Timber
@@ -261,7 +260,7 @@ class PhoneLinkHost @Inject constructor(
             val port = server.start(LinkWire.PhonePort)
             // only this phone's public half goes over; the key both sides use is worked out from the two halves and the code, never sent
             val keyPair = LinkAuth.newKeyPair()
-            val profile = context.dataStore.data.first()
+            val profile = com.laras.music.utils.PreferencesCache.current(context.dataStore)
             val body = JSONObject()
                 .put("code", code.trim())
                 .put("phoneId", LinkIdentity.id(context))
@@ -450,7 +449,7 @@ class PhoneLinkHost @Inject constructor(
     private fun hello(request: LinkRequest, device: PairedDevice): LinkResponse {
         val port = (request.query["tvPort"] ?: request.query["port"])?.toIntOrNull()?.takeIf { it > 0 }
         if (port != null) markLive(device, request.remoteHost, port)
-        val profile = runBlocking { context.dataStore.data.first() }
+        val profile = com.laras.music.utils.PreferencesCache.current(context.dataStore)
         val json = JSONObject()
             .put("id", LinkIdentity.id(context))
             .put("name", LinkIdentity.name(context))
@@ -492,7 +491,7 @@ class PhoneLinkHost @Inject constructor(
     }
 
     private fun avatar(): LinkResponse {
-        val path = runBlocking { context.dataStore.data.first()[ProfilePicUriKey] }.orEmpty()
+        val path = context.dataStore[ProfilePicUriKey].orEmpty()
         val file = resolveAvatarFile(path) ?: return LinkResponse.status(404)
         return LinkResponse.bytes(file.readBytes(), "image/jpeg")
     }

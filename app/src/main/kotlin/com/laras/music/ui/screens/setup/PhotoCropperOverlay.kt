@@ -157,7 +157,8 @@ fun PhotoCropperContainer(
                     }
             ) {
 
-        if (bitmap != null) {
+        val currentBitmap = bitmap
+        if (currentBitmap != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -204,8 +205,8 @@ fun PhotoCropperContainer(
                             }
                         }
                 ) {
+                    val bmp = currentBitmap
                     Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                        val bmp = bitmap!!
 
                         val inset = IMAGE_INSET.toPx()
                         val availW = size.width - inset * 2f

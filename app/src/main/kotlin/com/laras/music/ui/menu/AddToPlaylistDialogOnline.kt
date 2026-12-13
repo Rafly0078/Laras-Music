@@ -398,10 +398,11 @@ fun AddToPlaylistDialogOnline(
                     onClick = {
                         showDuplicateDialog = false
                         onDismiss()
+                        val playlist = selectedPlaylist ?: return@TextButton
                         database.transaction {
                             addSongToPlaylist(
-                                selectedPlaylist!!,
-                                songIds!!.filter {
+                                playlist,
+                                songIds.orEmpty().filter {
                                     !duplicates.contains(it)
                                 }
                             )
@@ -415,8 +416,9 @@ fun AddToPlaylistDialogOnline(
                     onClick = {
                         showDuplicateDialog = false
                         onDismiss()
+                        val playlist = selectedPlaylist ?: return@TextButton
                         database.transaction {
-                            addSongToPlaylist(selectedPlaylist!!, songIds!!)
+                            addSongToPlaylist(playlist, songIds.orEmpty())
                         }
                     }
                 ) {

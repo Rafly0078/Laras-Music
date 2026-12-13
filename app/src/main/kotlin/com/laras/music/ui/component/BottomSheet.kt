@@ -854,11 +854,13 @@ class BottomSheetState(
      */
     private val anchor: () -> Int = { -1 },
 ) : DraggableState by draggableState {
+    // bounds are set in rememberBottomSheetState before any read; the fallbacks only cover
+    // the frame before that first composition publishes them
     val dismissedBound: Dp
-        get() = animatable.lowerBound!!
+        get() = animatable.lowerBound ?: 0.dp
 
     val expandedBound: Dp
-        get() = animatable.upperBound!!
+        get() = animatable.upperBound ?: animatable.value
 
     val value by animatable.asState()
 

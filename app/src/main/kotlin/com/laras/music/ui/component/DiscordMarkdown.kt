@@ -118,8 +118,8 @@ private fun AnnotatedString.Builder.blockLine(line: String, emoji: MutableMap<St
             append("• ")
             inline(line.trimStart().drop(2), emoji)
         }
-        Numbered.find(line.trimStart()) != null -> {
-            val match = Numbered.find(line.trimStart())!!
+        Numbered.containsMatchIn(line.trimStart()) -> {
+            val match = Numbered.find(line.trimStart()) ?: run { inline(line, emoji); return }
             append("  ${match.groupValues[1]}. ")
             inline(match.groupValues[2], emoji)
         }

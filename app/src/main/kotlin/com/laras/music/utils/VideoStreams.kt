@@ -117,7 +117,10 @@ internal fun pickSharpFamily(
     for ((prefixes, decoderType) in SharpFamilies) {
         val inFamily = pictures.filter { format -> prefixes.any { format.codecs().startsWith(it) } }
             .onePerSize()
-            .filter { HardwareDecoders.canPlay(decoderType, it.width!!, it.height!!, it.fps ?: 30) }
+            .filter { format ->
+                val w = format.width; val h = format.height
+                w != null && h != null && HardwareDecoders.canPlay(decoderType, w, h, format.fps ?: 30)
+            }
         if (inFamily.any { it.lines() > aboveLines }) return inFamily
     }
     return emptyList()

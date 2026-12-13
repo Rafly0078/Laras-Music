@@ -930,7 +930,7 @@ class HomeViewModel @Inject constructor(
                         if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
                     }
                     homePage.value = page.copy(sections = songVersionsOf(filteredSections))
-                    homeFeedCache.saveHomePage(homePage.value!!)
+                    homePage.value?.let { homeFeedCache.saveHomePage(it) }
                 }.onFailure { reportException(it) }
             }
             launchSafely {
@@ -938,7 +938,7 @@ class HomeViewModel @Inject constructor(
                     explorePage.value = page.copy(
                         newReleaseAlbums = page.newReleaseAlbums.filterExplicit(hideExplicit)
                     )
-                    homeFeedCache.saveExplorePage(explorePage.value!!)
+                    explorePage.value?.let { homeFeedCache.saveExplorePage(it) }
                 }.onFailure { reportException(it) }
             }
             launchSafely { loadAllTimeHits() }

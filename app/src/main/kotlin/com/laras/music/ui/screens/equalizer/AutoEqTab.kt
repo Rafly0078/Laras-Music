@@ -195,9 +195,10 @@ private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCor
         val labels = generateSequence(ceil(lo / step) * step) { it + step }.takeWhile { it <= hi }
             .map { (it - centre) to it.toInt().toString() }.toList()
         drawGrid(plot, measurer, style, labels)
+        val currentMeasurement = measurement ?: return@Canvas
         if (data == null) return@Canvas
         val (raw, target, cor) = data.first
-        val f = measurement!!.frequencies
+        val f = currentMeasurement.frequencies
         fun shifted(a: DoubleArray) = DoubleArray(a.size) { a[it] - centre }
         clipRect(plot.left, plot.top, plot.left + (plot.right - plot.left) * appear, plot.bottom) {
             drawPath(curvePath(plot, shifted(target), f), TargetColor, style = Stroke(1.6.dp.toPx(),

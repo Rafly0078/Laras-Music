@@ -173,8 +173,9 @@ fun UpdateScreen(navController: NavHostController) {
     }
 
     LaunchedEffect(isDownloadComplete, downloadedFile) {
-        if (isDownloadComplete && downloadedFile != null) {
-            if (!downloadedFile!!.exists()) {
+        val file = downloadedFile
+        if (isDownloadComplete && file != null) {
+            if (!file.exists()) {
                 isDownloadComplete = false
                 downloadedFile = null
                 downloadProgress = 0f

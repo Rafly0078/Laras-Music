@@ -46,7 +46,7 @@ class ScrobbleTimer(
         track = song.copy(durationSeconds = seconds.takeIf { it > 0 })
         trackId = metadata.id
         startedAt = System.currentTimeMillis() / 1000
-        scrobbler.nowPlaying(track!!)
+        scrobbler.nowPlaying(track ?: return)
         if (seconds <= minSongSeconds) return
         remainingMs = min((seconds * 1000L * playedFraction).toLong(), maxWaitSeconds * 1000L)
         resume()

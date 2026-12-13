@@ -695,8 +695,9 @@ object Harmony {
     }
 
     private fun camelot(key: String?): Pair<Int, Boolean>? {
+        if (key == null) return null
         val pc = pitchClass(key) ?: return null
-        val minor = key!!.endsWith("minor")
+        val minor = key.endsWith("minor")
         // the relative major shares a number: A minor (8A) with C major (8B)
         val majorRoot = if (minor) (pc + 3) % 12 else pc
         val number = (majorRoot * 7) % 12

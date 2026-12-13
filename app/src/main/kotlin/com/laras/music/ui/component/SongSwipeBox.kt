@@ -55,7 +55,7 @@ fun SongSwipeBox(
     var playlistTarget by remember { mutableStateOf<MediaItem?>(null) }
 
     if (playlistTarget != null) {
-        val target = playlistTarget!!
+        val target = playlistTarget ?: return
         val database = LocalDatabase.current
         val scope = rememberCoroutineScope()
         AddToPlaylistDialog(

@@ -342,7 +342,7 @@ fun QueueScreen(
                                     // point it flies to.
                                     val origin = coords.positionInRoot()
                                     with(density) {
-                                        morph!!.pageArtAnchor = androidx.compose.ui.geometry.Offset(
+                                        morph?.pageArtAnchor = androidx.compose.ui.geometry.Offset(
                                             origin.x + LyricsHeaderArtX.toPx(),
                                             origin.y + RowArtTop.toPx(),
                                         )
@@ -354,10 +354,10 @@ fun QueueScreen(
                         )
                         .graphicsLayer {
                             val e = enterProgressProvider()
-                            val flew = growsFromCard && applyCardFlight(
+                            val flew = growsFromCard && morph != null && applyCardFlight(
                                 e = e,
-                                cardAnchor = morph!!.cardArtAnchor,
-                                pageAnchor = morph.pageArtAnchor,
+                                cardAnchor = morph?.cardArtAnchor ?: androidx.compose.ui.geometry.Offset.Unspecified,
+                                pageAnchor = morph?.pageArtAnchor ?: androidx.compose.ui.geometry.Offset.Unspecified,
                                 localAnchor = androidx.compose.ui.geometry.Offset(
                                     LyricsHeaderArtX.toPx(),
                                     RowArtTop.toPx(),

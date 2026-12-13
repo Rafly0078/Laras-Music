@@ -157,7 +157,7 @@ object LyricsFileReader {
         val lines = block.lines().filter { it.isNotBlank() }
         val timeIndex = lines.indexOfFirst { SubtitleTime.containsMatchIn(it) }
         if (timeIndex < 0) return@mapNotNull null
-        val (h, m, s, frac) = SubtitleTime.find(lines[timeIndex])!!.destructured
+        val (h, m, s, frac) = SubtitleTime.find(lines[timeIndex])?.destructured ?: return@mapNotNull null
         val ms = (((h.toLongOrNull() ?: 0L) * 60 + m.toLong()) * 60 + s.toLong()) * 1000 + frac.padEnd(3, '0').take(3).toLong()
         val text = lines.drop(timeIndex + 1).joinToString(" ").replace(Tag, "").trim()
         if (text.isEmpty()) null else "${lrcTime(ms)}$text"

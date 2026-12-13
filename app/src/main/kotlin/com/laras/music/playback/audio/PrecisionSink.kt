@@ -122,11 +122,12 @@ class PrecisionSink(
         if (!processing) return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
 
         if (pending == null || pendingSource !== buffer) {
-            pending = rework(buffer, inputFormat!!)
+            val format = inputFormat ?: return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+            pending = rework(buffer, format)
             pendingSource = buffer
             buffer.position(buffer.limit())
         }
-        val reworked = pending!!
+        val reworked = pending ?: return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         // the resampler can hold a short buffer back whole while its filter fills
         val done = !reworked.hasRemaining() || super.handleBuffer(reworked, presentationTimeUs, encodedAccessUnitCount)
         if (done) {

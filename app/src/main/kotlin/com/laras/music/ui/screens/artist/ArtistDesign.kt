@@ -497,7 +497,7 @@ internal fun ArtistReleasePager(
     ) { index ->
         when (pages[index]) {
             0 -> ReleaseCard(
-                release = release!!,
+                release = release ?: return@HorizontalPager,
                 saved = releaseSaved,
                 isPlaying = isReleasePlaying,
                 onClick = onReleaseClick,

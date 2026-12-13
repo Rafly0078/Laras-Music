@@ -104,7 +104,7 @@ fun SongDetailsSheet(
                     // Every artist credited, each its own row: a duet or a feature lists two or
                     // three. One with no id (a local file) has no page to open, so it isn't offered.
                     song.artists.filter { !it.id.isNullOrBlank() }.forEach { artist ->
-                        val artistId = artist.id!!
+                        val artistId = artist.id ?: return@forEach
                         val avatar by rememberArtistAvatar(artistId)
                         DetailRow(
                             title = stringResource(R.string.ps_details_view, artist.name),

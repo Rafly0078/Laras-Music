@@ -182,10 +182,9 @@ class DynamicResolvingMediaSource(
     }
 
     override fun createPeriod(id: MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod {
-        if (innerMediaSource == null) {
-            throw IllegalStateException("createPeriod called before innerMediaSource was prepared")
-        }
-        return innerMediaSource!!.createPeriod(id, allocator, startPositionUs)
+        val inner = innerMediaSource
+            ?: throw IllegalStateException("createPeriod called before innerMediaSource was prepared")
+        return inner.createPeriod(id, allocator, startPositionUs)
     }
 
     override fun releasePeriod(mediaPeriod: MediaPeriod) {

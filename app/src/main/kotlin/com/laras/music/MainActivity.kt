@@ -865,8 +865,9 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
 
                 LaunchedEffect(Unit) {
-                    if (pendingIntent != null) {
-                        handleDeepLinkIntent(pendingIntent!!, navController)
+                    val pending = pendingIntent
+                    if (pending != null) {
+                        handleDeepLinkIntent(pending, navController)
                         pendingIntent = null
                     } else {
                         handleDeepLinkIntent(intent, navController)

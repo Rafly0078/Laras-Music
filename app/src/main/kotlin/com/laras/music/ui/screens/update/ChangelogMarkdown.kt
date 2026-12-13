@@ -114,18 +114,21 @@ private fun parseBlocks(markdown: String): List<MdBlock> {
             }
             HeadingLine.matches(line) -> {
                 flushParagraph()
-                val match = HeadingLine.find(line)!!
-                blocks += MdBlock.Heading(match.groupValues[1].length, match.groupValues[2])
+                HeadingLine.find(line)?.let { match ->
+                    blocks += MdBlock.Heading(match.groupValues[1].length, match.groupValues[2])
+                }
             }
             BulletLine.matches(line) -> {
                 flushParagraph()
-                val match = BulletLine.find(line)!!
-                blocks += MdBlock.ListItem("•", match.groupValues[2].trim(), match.groupValues[1].length / 2)
+                BulletLine.find(line)?.let { match ->
+                    blocks += MdBlock.ListItem("•", match.groupValues[2].trim(), match.groupValues[1].length / 2)
+                }
             }
             NumberLine.matches(line) -> {
                 flushParagraph()
-                val match = NumberLine.find(line)!!
-                blocks += MdBlock.ListItem("${match.groupValues[2]}.", match.groupValues[3].trim(), match.groupValues[1].length / 2)
+                NumberLine.find(line)?.let { match ->
+                    blocks += MdBlock.ListItem("${match.groupValues[2]}.", match.groupValues[3].trim(), match.groupValues[1].length / 2)
+                }
             }
             line.trimStart().startsWith(">") -> {
                 flushParagraph()

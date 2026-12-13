@@ -510,7 +510,7 @@ object LyricsUtils {
         if (lines.size < 3) return false
         val glued = lines.filter { it.text.none(Char::isWhitespace) }
         if (glued.size * 5 < lines.size * 4) return false
-        val pieces = glued.sumOf { line -> line.words!!.count { it.text.isNotBlank() } }
+        val pieces = glued.sumOf { line -> line.words?.count { it.text.isNotBlank() } ?: 0 }
         return pieces >= glued.size * 3
     }
 

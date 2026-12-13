@@ -291,7 +291,7 @@ internal class CanvasGif(
     private fun download(url: String, out: File) {
         DiscordHttp.client.newCall(Request.Builder().url(url).build()).execute().use { r ->
             check(r.isSuccessful) { "canvas download failed: HTTP ${r.code}" }
-            val body = r.body!!
+            val body = r.body ?: error("canvas download failed: empty body")
             val total = body.contentLength()
             var got = 0L
             body.byteStream().use { input ->

@@ -1153,8 +1153,9 @@ class SyncUtils @Inject constructor(
             Timber.d("syncAutoSyncPlaylists: Found ${autoSyncPlaylists.size} playlists to sync")
 
             autoSyncPlaylists.forEach { playlist ->
+                val browseId = playlist.playlist.browseId ?: return@forEach
                 try {
-                    executeSyncPlaylist(playlist.playlist.browseId!!, playlist.playlist.id)
+                    executeSyncPlaylist(browseId, playlist.playlist.id)
                     delay(DB_OPERATION_DELAY_MS)
                 } catch (e: Exception) {
                     Timber.e(e, "Failed to sync playlist ${playlist.playlist.name}")
@@ -1275,8 +1276,8 @@ class SyncUtils @Inject constructor(
 
                 val remoteById = effectiveRemoteSongs.associateBy { it.id }
                 val localSetVideoIds = localEntries
-                    .filter { it.map.setVideoId != null }
-                    .groupBy({ it.song.id }, { it.map.setVideoId!! })
+                    .mapNotNull { entry -> entry.map.setVideoId?.let { entry.song.id to it } }
+                    .groupBy({ it.first }, { it.second })
                     .mapValues { ArrayDeque(it.value) }
                 val existingSongIds = mergedIds.chunked(500).flatMap { database.getSongsByIds(it) }.mapTo(HashSet()) { it.id }
                 database.withTransaction {

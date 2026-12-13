@@ -140,10 +140,11 @@ class PoTokenGenerator {
 
         val (poTokenGenerator, streamingPot, hasBeenRecreated) =
             webPoTokenGenLock.withLock {
+                val existingGenerator = webPoTokenGenerator
                 val shouldRecreate =
                     forceRecreate ||
-                        webPoTokenGenerator == null ||
-                        webPoTokenGenerator!!.isExpired ||
+                        existingGenerator == null ||
+                        existingGenerator.isExpired ||
                         webPoTokenStreamingPot == null ||
                         webPoTokenSessionId != sessionId
 
@@ -157,10 +158,11 @@ class PoTokenGenerator {
 
                     webPoTokenGenerator = null
                     webPoTokenStreamingPot = null
+                    val session = webPoTokenSessionId ?: error("poToken session missing")
 
                     val generator = PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
                     webPoTokenStreamingPot = try {
-                        generator.generatePoToken(webPoTokenSessionId!!)
+                        generator.generatePoToken(session)
                     } catch (e: Exception) {
                         withContext(Dispatchers.Main) { runCatching { generator.close() } }
                         throw e
@@ -169,7 +171,9 @@ class PoTokenGenerator {
                     Timber.tag(TAG).d("Streaming poToken generated for sessionId=${webPoTokenSessionId?.take(20)}...")
                 }
 
-                Triple(webPoTokenGenerator!!, webPoTokenStreamingPot!!, shouldRecreate)
+                val readyGenerator = webPoTokenGenerator ?: error("poToken generator unavailable")
+                val readyPot = webPoTokenStreamingPot ?: error("poToken streaming pot unavailable")
+                Triple(readyGenerator, readyPot, shouldRecreate)
             }
 
         val playerPot = try {

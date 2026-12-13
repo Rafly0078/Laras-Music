@@ -108,8 +108,9 @@ internal class MixerPass private constructor(
         nextCheck = now + CheckMs
         val routed = track.routedDevice
         if ((routed != null && routed.id != device.id) || audio.getPreferredMixerAttributes(AudioOutputs.MediaAttributes, device) != mixer) {
-            failure = "the dac isn't bit-perfect any more"
-            throw PassFailure(failure!!)
+            val reason = "the dac isn't bit-perfect any more"
+            failure = reason
+            throw PassFailure(reason)
         }
     }
 
@@ -135,7 +136,8 @@ internal class MixerPass private constructor(
             if (!audio.setPreferredMixerAttributes(AudioOutputs.MediaAttributes, device, attr)) {
                 throw PassFailure("android wouldn't set the dac's mixer")
             }
-            val bits = integerBits(attr.format.encoding)!!
+            val bits = integerBits(attr.format.encoding)
+                ?: throw PassFailure("the dac's format isn't an integer pcm container")
             var track: AudioTrack? = null
             try {
                 val frameBytes = channels * bits / 8

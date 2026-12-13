@@ -304,7 +304,7 @@ private fun ColumnScope.BluetoothDetails(state: BluetoothCodecWatcher.State, onP
                 Spacer(Modifier.height(10.dp))
                 Note(
                     if (better != null) stringResource(R.string.audiopass_bt_better, better, state.codec.name)
-                    else stringResource(R.string.audiopass_bt_ldac_low, ldacLabel(ldac!!)),
+                    else stringResource(R.string.audiopass_bt_ldac_low, ldacLabel(ldac ?: LdacQuality.STANDARD)),
                     color = Color.White,
                 )
                 Spacer(Modifier.height(10.dp))

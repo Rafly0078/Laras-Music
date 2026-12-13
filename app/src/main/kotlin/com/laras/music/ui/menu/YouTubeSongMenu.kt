@@ -395,8 +395,9 @@ fun YouTubeSongMenu(
                                     )
                                 },
                                 onClick = {
+                                    val token = song.historyRemoveToken ?: return@Material3MenuItemData
                                     coroutineScope.launch {
-                                        YouTube.feedback(listOf(song.historyRemoveToken!!))
+                                        YouTube.feedback(listOf(token))
                                         delay(500)
                                         onHistoryRemoved()
                                         onDismiss()

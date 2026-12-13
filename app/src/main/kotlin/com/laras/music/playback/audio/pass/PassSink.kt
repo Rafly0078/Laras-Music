@@ -83,7 +83,7 @@ class PassSink(private val pass: AudioPass) : AudioSink {
             pending = convert(buffer, format, output)
             pendingSource = buffer
         }
-        val out = pending!!
+        val out = pending ?: convert(buffer, format, output).also { pending = it; pendingSource = buffer }
         val frameBytes = output.channels * output.bits / 8
         writtenFrames += output.write(out) / frameBytes
         if (playing && !transportPlaying) startPlaying(output)

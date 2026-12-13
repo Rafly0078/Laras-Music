@@ -194,13 +194,12 @@ object SongAboutLoader {
 
     // the library's photo when the artist is in it, otherwise their youtube music page's, in parallel
     private suspend fun artistPhotos(song: MediaMetadata, database: MusicDatabase): Map<String, String> = coroutineScope {
-        song.artists.filter { !it.id.isNullOrBlank() }.map { artist ->
+        song.artists.mapNotNull { artist -> artist.id?.takeIf { it.isNotBlank() }?.let { it to artist.name } }.map { (id, name) ->
             async {
-                val id = artist.id!!
                 val url = runCatching {
                     database.artist(id).first()?.artist?.thumbnailUrl ?: YouTube.artist(id).getOrNull()?.artist?.thumbnail
                 }.getOrNull()?.resize(240, 240)
-                url?.let { artist.name to it }
+                url?.let { name to it }
             }
         }.mapNotNull { it.await() }.toMap()
     }

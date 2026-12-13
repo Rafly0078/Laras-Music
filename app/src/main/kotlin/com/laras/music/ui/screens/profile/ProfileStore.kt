@@ -25,8 +25,10 @@ object ProfileStore {
     fun copyPhoto(context: Context, uri: Uri): String? = runCatching {
         // a fresh name each time, so image caches never hand back the old picture
         val file = File(context.filesDir, "$PhotoPrefix${System.currentTimeMillis()}.jpg")
-        context.contentResolver.openInputStream(uri)!!.use { input ->
-            file.outputStream().use { input.copyTo(it) }
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw java.io.FileNotFoundException("profile photo vanished: $uri")
+        input.use { stream ->
+            file.outputStream().use { stream.copyTo(it) }
         }
         file.absolutePath
     }.onFailure { Timber.w(it, "Couldn't copy the profile picture") }.getOrNull()

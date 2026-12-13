@@ -148,9 +148,9 @@ private fun larasResamplerCard(c: Context, d: StreamDetails, effects: EffectsSna
     title = c.t(R.string.pc_stat_resampler),
     lines = listOfNotNull(
         c.t(R.string.pc_stat_type) to c.t(R.string.pc_stat_rs_Laras),
-        c.t(R.string.pc_stat_io_rate) to "${kHz(d.resampledFrom!!)} → ${kHz(d.resampledTo!!)}",
+        c.t(R.string.pc_stat_io_rate) to "${kHz(d.resampledFrom ?: 0)} → ${kHz(d.resampledTo ?: 0)}",
         d.resamplerPassbandHz?.let { c.t(R.string.pc_stat_passband) to c.t(R.string.pc_stat_flat_to, kHz(it.toInt())) },
-        c.t(R.string.pc_stat_cutoff) to kHz(minOf(d.resampledFrom, d.resampledTo) / 2),
+        c.t(R.string.pc_stat_cutoff) to kHz(minOf(d.resampledFrom ?: 0, d.resampledTo ?: 0) / 2),
         c.t(R.string.pc_stat_quality) to c.t(R.string.pc_stat_stopband, SincResampler.StopbandDb.toInt()),
         d.resamplerTaps?.let { c.t(R.string.pc_stat_taps) to c.t(R.string.pc_stat_per_sample, it) },
         c.t(R.string.pc_stat_android_mixer) to c.t(R.string.pc_stat_not_resampling),

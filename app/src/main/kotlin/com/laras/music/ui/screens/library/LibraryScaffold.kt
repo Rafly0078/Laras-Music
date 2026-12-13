@@ -254,9 +254,10 @@ internal fun searchShelf(
     val albumHits = albums
         .filter { it.albumId != null && it.title.lowercase().contains(q) }
         .take(6)
-        .map {
+        .mapNotNull {
+            val albumId = it.albumId ?: return@mapNotNull null
             AlbumItem(
-                browseId = it.albumId!!,
+                browseId = albumId,
                 playlistId = "",
                 title = it.title,
                 artists = null,

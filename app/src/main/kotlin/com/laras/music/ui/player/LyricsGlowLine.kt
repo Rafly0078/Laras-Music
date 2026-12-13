@@ -441,10 +441,10 @@ fun LyricsGlowLine(
             TranslationSubText(translation, translationLoading, translationColor, textAlign, above = true)
         }
 
-        if (karaokeActive) {
+        if (karaokeActive && words != null) {
             KaraokeSweepText(
                 text = leadText,
-                words = words!!,
+                words = words,
                 positionProvider = positionProvider,
                 waveAmplitudeProvider = { if (waveEnabled && !suppressEffectsProvider()) waveAmplitudeState.value else 0f },
                 // The rise is drawn, not shaded, so it runs with the shader setting off too.

@@ -44,8 +44,8 @@ object YouTubePlaylistMirror {
     private suspend fun attachSetVideoIds(database: MusicDatabase, playlistId: String, browseId: String) {
         delay(1500)
         val remote = YouTube.playlist(browseId).completed().getOrNull()?.songs ?: return
-        val queues = remote.filter { it.setVideoId != null }
-            .groupBy({ it.id }, { it.setVideoId!! })
+        val queues = remote.mapNotNull { song -> song.setVideoId?.let { song.id to it } }
+            .groupBy({ it.first }, { it.second })
             .mapValues { ArrayDeque(it.value) }
         if (queues.isEmpty()) return
         val maps = database.playlistSongs(playlistId).first().map { it.map }.sortedBy { it.position }

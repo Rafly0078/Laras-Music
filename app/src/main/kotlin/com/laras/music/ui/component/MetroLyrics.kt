@@ -844,11 +844,12 @@ private fun WordLevelCanvasLyrics(
                             )
                         }
                     }) {
-                        if (shouldGlow) {
-                            val sMs = wordItem!!.startTime * 1000
-                            val eMs = wordItem.endTime * 1000
+                        val glowItem = wordItem
+                        if (shouldGlow && glowItem != null) {
+                            val sMs = glowItem.startTime * 1000
+                            val eMs = glowItem.endTime * 1000
                             val dur = eMs - sMs
-                            val wordLenText = wordItem.text.length.coerceAtLeast(1)
+                            val wordLenText = glowItem.text.length.coerceAtLeast(1)
                             val impactRatio = dur.toFloat() / wordLenText
                             val fadeFactor = (sungFactor * 5f).coerceIn(0f, 1f) * ((1f - sungFactor) * 8f).coerceIn(0f, 1f)
                             val impactFactor = (((impactRatio - 100f) / 250f).coerceIn(0f, 1f) * 0.6f + ((dur.toFloat() - 300f) / 1500f).coerceIn(0f, 1f) * 0.4f).coerceIn(0f, 1f) * fadeFactor

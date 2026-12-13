@@ -36,9 +36,9 @@ internal class DropboxCloud(private val session: OAuthSession) : BackupCloud {
         val found = mutableListOf<CloudBackupFile>()
         var page = JSONObject(rpc("files/list_folder", JSONObject().put("path", "")))
         while (true) {
-            val entries = page.optJSONArray("entries")
-            for (i in 0 until (entries?.length() ?: 0)) {
-                val entry = entries!!.getJSONObject(i)
+            val entries = page.optJSONArray("entries") ?: break
+            for (i in 0 until entries.length()) {
+                val entry = entries.getJSONObject(i)
                 if (entry.optString(".tag") != "file" || !BackupNames.isBackup(entry.optString("name"))) continue
                 found += CloudBackupFile(
                     id = entry.getString("id"),

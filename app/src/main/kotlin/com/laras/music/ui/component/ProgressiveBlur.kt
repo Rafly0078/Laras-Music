@@ -202,10 +202,10 @@ internal fun ProgressiveBlurBands(
     val frame1 = if (low) null else rememberGraphicsLayer()
     val frame2 = if (low) null else rememberGraphicsLayer()
     val layers = remember(low, layer0, layer1, layer2) {
-        if (low) arrayOf(layer0) else arrayOf(layer0, layer1!!, layer2!!)
+        if (low || layer1 == null || layer2 == null) arrayOf(layer0) else arrayOf(layer0, layer1, layer2)
     }
     val frames = remember(low, frame0, frame1, frame2) {
-        if (low) arrayOf(frame0) else arrayOf(frame0, frame1!!, frame2!!)
+        if (low || frame1 == null || frame2 == null) arrayOf(frame0) else arrayOf(frame0, frame1, frame2)
     }
     val plan = remember { BandPlan() }
     val effects = remember { Array(MaxBands) { BandEffect() } }

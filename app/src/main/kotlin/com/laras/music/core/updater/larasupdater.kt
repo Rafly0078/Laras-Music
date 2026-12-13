@@ -548,11 +548,6 @@ const val KEY_LAST_CHECKED_TIME = "last_checked_time"
 const val KEY_BETA_UPDATES = "beta_updates"
 const val KEY_UPDATE_AVAILABLE = "update_available"
 
-fun getUpdateAvailableState(context: Context): Boolean {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getBoolean(KEY_UPDATE_AVAILABLE, false)
-}
-
 fun saveUpdateAvailableState(context: Context, available: Boolean) {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     sharedPrefs.edit().putBoolean(KEY_UPDATE_AVAILABLE, available).apply()
@@ -561,11 +556,6 @@ fun saveUpdateAvailableState(context: Context, available: Boolean) {
 fun getAutoUpdateCheckSetting(context: Context): Boolean {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     return sharedPrefs.getBoolean(KEY_AUTO_UPDATE_CHECK, true)
-}
-
-fun saveAutoUpdateCheckSetting(context: Context, enabled: Boolean) {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    sharedPrefs.edit().putBoolean(KEY_AUTO_UPDATE_CHECK, enabled).apply()
 }
 
 const val KEY_UPDATE_NOTIFICATIONS = "update_notifications"
@@ -585,19 +575,9 @@ fun saveLastCheckedTime(context: Context, timestamp: String) {
     sharedPrefs.edit().putString(KEY_LAST_CHECKED_TIME, timestamp).apply()
 }
 
-fun getLastCheckedTime(context: Context): String {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getString(KEY_LAST_CHECKED_TIME, "") ?: ""
-}
-
 fun getBetaUpdatesSetting(context: Context): Boolean {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     return sharedPrefs.getBoolean(KEY_BETA_UPDATES, false)
-}
-
-fun saveBetaUpdatesSetting(context: Context, enabled: Boolean) {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    sharedPrefs.edit().putBoolean(KEY_BETA_UPDATES, enabled).apply()
 }
 
 private fun formatGitHubDate(githubDate: String): String = try {

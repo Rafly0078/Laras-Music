@@ -62,9 +62,6 @@ fun parseImportCsv(text: String, fallbackPlaylistName: String = "Imported playli
     return ParsedImport(liked, playlists)
 }
 
-/** kept for the setup wizard, which only ever offered tunemymusic files */
-fun parseTuneMyMusicCsv(text: String): ParsedImport = parseImportCsv(text)
-
 /** one row of a laras export; playlistName is null for liked songs */
 data class CsvExportRow(
     val playlistName: String?,

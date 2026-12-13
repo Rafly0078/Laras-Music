@@ -4,15 +4,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.content.contentValuesOf
-import androidx.room.AutoMigration
 import androidx.room.Database
-import androidx.room.DeleteColumn
-import androidx.room.DeleteTable
-import androidx.room.RenameColumn
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
@@ -482,194 +477,6 @@ val MIGRATION_22_24 =
         }
     }
 
-@DeleteColumn.Entries(
-    DeleteColumn(tableName = "song", columnName = "isTrash"),
-    DeleteColumn(tableName = "playlist", columnName = "author"),
-    DeleteColumn(tableName = "playlist", columnName = "authorId"),
-    DeleteColumn(tableName = "playlist", columnName = "year"),
-    DeleteColumn(tableName = "playlist", columnName = "thumbnailUrl"),
-    DeleteColumn(tableName = "playlist", columnName = "createDate"),
-    DeleteColumn(tableName = "playlist", columnName = "lastUpdateTime"),
-)
-@RenameColumn.Entries(
-    RenameColumn(
-        tableName = "song",
-        fromColumnName = "download_state",
-        toColumnName = "downloadState"
-    ),
-    RenameColumn(tableName = "song", fromColumnName = "create_date", toColumnName = "createDate"),
-    RenameColumn(tableName = "song", fromColumnName = "modify_date", toColumnName = "modifyDate"),
-)
-class Migration5To6 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.query("SELECT id FROM playlist WHERE id NOT LIKE 'LP%'").use { cursor ->
-            while (cursor.moveToNext()) {
-                db.execSQL(
-                    "UPDATE playlist SET browseId = '${cursor.getString(0)}' WHERE id = '${cursor.getString(0)}'"
-                )
-            }
-        }
-    }
-}
-
-class Migration6To7 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.query("SELECT id, createDate FROM song").use { cursor ->
-            while (cursor.moveToNext()) {
-                db.execSQL(
-                    "UPDATE song SET inLibrary = ${cursor.getLong(1)} WHERE id = '${cursor.getString(0)}'"
-                )
-            }
-        }
-    }
-}
-
-@DeleteColumn.Entries(
-    DeleteColumn(tableName = "song", columnName = "createDate"),
-    DeleteColumn(tableName = "song", columnName = "modifyDate"),
-)
-class Migration7To8 : AutoMigrationSpec
-
-@DeleteTable.Entries(
-    DeleteTable(tableName = "download"),
-)
-class Migration9To10 : AutoMigrationSpec
-
-@DeleteColumn.Entries(
-    DeleteColumn(tableName = "song", columnName = "downloadState"),
-    DeleteColumn(tableName = "artist", columnName = "bannerUrl"),
-    DeleteColumn(tableName = "artist", columnName = "description"),
-    DeleteColumn(tableName = "artist", columnName = "createDate"),
-)
-class Migration10To11 : AutoMigrationSpec
-
-@DeleteColumn.Entries(
-    DeleteColumn(tableName = "album", columnName = "createDate"),
-)
-class Migration11To12 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE album SET bookmarkedAt = lastUpdateTime")
-        db.query("SELECT DISTINCT albumId, albumName FROM song").use { cursor ->
-            while (cursor.moveToNext()) {
-                val albumId = cursor.getString(0)
-                val albumName = cursor.getString(1)
-                db.insert(
-                    table = "album",
-                    conflictAlgorithm = SQLiteDatabase.CONFLICT_IGNORE,
-                    values =
-                    contentValuesOf(
-                        "id" to albumId,
-                        "title" to albumName,
-                        "songCount" to 0,
-                        "duration" to 0,
-                        "lastUpdateTime" to 0,
-                    ),
-                )
-            }
-        }
-        db.query("CREATE INDEX IF NOT EXISTS `index_song_albumId` ON `song` (`albumId`)")
-    }
-}
-
-class Migration12To13 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-    }
-}
-
-class Migration13To14 : AutoMigrationSpec {
-    @SuppressLint("Range")
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE playlist SET createdAt = '${Converters().dateToTimestamp(LocalDateTime.now())}'")
-        db.execSQL(
-            "UPDATE playlist SET lastUpdateTime = '${Converters().dateToTimestamp(LocalDateTime.now())}'"
-        )
-    }
-}
-
-@DeleteColumn.Entries(
-    DeleteColumn(tableName = "song", columnName = "isLocal"),
-    DeleteColumn(tableName = "song", columnName = "localPath"),
-    DeleteColumn(tableName = "artist", columnName = "isLocal"),
-    DeleteColumn(tableName = "playlist", columnName = "isLocal"),
-)
-class Migration16To17 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE playlist SET bookmarkedAt = lastUpdateTime")
-        db.execSQL("UPDATE playlist SET isEditable = 1 WHERE browseId IS NOT NULL")
-    }
-}
-
-class Migration18To19 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE song SET explicit = 0 WHERE explicit IS NULL")
-    }
-}
-
-class Migration19To20 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE song SET explicit = 0 WHERE explicit IS NULL")
-    }
-}
-
-@DeleteColumn.Entries(
-    DeleteColumn(
-        tableName = "song",
-        columnName = "artistName"
-    )
-)
-class Migration20To21 : AutoMigrationSpec
-
-class Migration21To22 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        try {
-            db.execSQL("ALTER TABLE song ADD COLUMN libraryAddToken TEXT DEFAULT ''")
-        } catch (e: Exception) {
-            Timber.tag("Migration21To22").w(e, "Column may already exist")
-        }
-        try {
-            db.execSQL("ALTER TABLE song ADD COLUMN libraryRemoveToken TEXT DEFAULT ''")
-        } catch (e: Exception) {
-            Timber.tag("Migration21To22").w(e, "Column may already exist")
-        }
-        try {
-            db.execSQL("ALTER TABLE song ADD COLUMN romanizeLyrics INTEGER NOT NULL DEFAULT 1")
-        } catch (e: Exception) {
-            Timber.tag("Migration21To22").w(e, "Column may already exist")
-        }
-        try {
-            db.execSQL("ALTER TABLE song ADD COLUMN isDownloaded INTEGER NOT NULL DEFAULT 0")
-        } catch (e: Exception) {
-            Timber.tag("Migration21To22").w(e, "Column may already exist")
-        }
-    }
-}
-
-class Migration22To23 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-
-    }
-}
-
-class Migration23To24: AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        var hasIsUploaded = false
-        db.query("PRAGMA table_info('song')").use { cursor ->
-            val nameIndex = cursor.getColumnIndex("name")
-            while (cursor.moveToNext()) {
-                val colName = if (nameIndex >= 0) cursor.getString(nameIndex) else null
-                if (colName == "isUploaded") {
-                    hasIsUploaded = true
-                    break
-                }
-            }
-        }
-
-        if (!hasIsUploaded) {
-            db.execSQL("ALTER TABLE `song` ADD COLUMN `isUploaded` INTEGER NOT NULL DEFAULT 0")
-        }
-    }
-}
-
 val MIGRATION_24_25 =
     object : Migration(24, 25) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -686,46 +493,10 @@ val MIGRATION_24_25 =
             }
 
             if (!columnExists) {
-
                 db.execSQL("ALTER TABLE format ADD COLUMN perceptualLoudnessDb REAL DEFAULT NULL")
             }
         }
     }
-
-class Migration29To30 : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-
-        var hasIsVideo = false
-        db.query("PRAGMA table_info('song')").use { cursor ->
-            val nameIndex = cursor.getColumnIndex("name")
-            while (cursor.moveToNext()) {
-                val colName = if (nameIndex >= 0) cursor.getString(nameIndex) else null
-                if (colName == "isVideo") {
-                    hasIsVideo = true
-                    break
-                }
-            }
-        }
-        if (!hasIsVideo) {
-            db.execSQL("ALTER TABLE song ADD COLUMN isVideo INTEGER NOT NULL DEFAULT 0")
-        }
-
-        var hasProvider = false
-        db.query("PRAGMA table_info('lyrics')").use { cursor ->
-            val nameIndex = cursor.getColumnIndex("name")
-            while (cursor.moveToNext()) {
-                val colName = if (nameIndex >= 0) cursor.getString(nameIndex) else null
-                if (colName == "provider") {
-                    hasProvider = true
-                    break
-                }
-            }
-        }
-        if (!hasProvider) {
-            db.execSQL("ALTER TABLE lyrics ADD COLUMN provider TEXT NOT NULL DEFAULT 'Unknown'")
-        }
-    }
-}
 
 val MIGRATION_35_36 =
     object : Migration(35, 36) {

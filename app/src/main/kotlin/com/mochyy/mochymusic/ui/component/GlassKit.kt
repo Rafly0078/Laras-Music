@@ -268,6 +268,11 @@ internal fun glassDownscale(effectiveRadius: Float, low: Boolean = false): Int =
 /** The blur quality chosen in Appearance, for every glass surface under it. */
 val LocalBlurQuality = androidx.compose.runtime.staticCompositionLocalOf { DefaultBlurQuality }
 
+/** Shared blur preferences hoisted once in MainActivity so glass surfaces don't each attach DataStore collectors. */
+val LocalDisableBlur = androidx.compose.runtime.staticCompositionLocalOf { false }
+val LocalBlurStrengthPx = androidx.compose.runtime.staticCompositionLocalOf { 25f }
+val LocalProgressiveBlur = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 // flagship chips that don't always declare a performance class; anything else waits for one
 private val StrongGlassChips = listOf(
     "sm8350", "sm8450", "sm8475", "sm8550", "sm8635", "sm8650", "sm8750", // snapdragon 888 up to 8 elite
@@ -480,15 +485,17 @@ fun GlassPillBackground(
 ) {
     var position by remember { mutableStateOf(Offset.Zero) }
 
-    val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
-    val (blurStrengthPx) = rememberPreference(com.mochyy.mochymusic.constants.BlurStrengthPxKey, defaultValue = 25f)
+    val disableBlur = LocalDisableBlur.current
+    val blurStrengthPx = LocalBlurStrengthPx.current
 
     val currentBlurRadius by rememberUpdatedState(blurRadius)
 
     // The blur actually applied, clamped the way BlurEffectCache clamps it.
-    val radius = {
-        if (disableBlur) 0f
-        else BlurEffectCache.effectiveRadius(currentBlurRadius() * (blurStrengthPx / 25f))
+    val radius = remember(disableBlur, blurStrengthPx) {
+        {
+            if (disableBlur) 0f
+            else BlurEffectCache.effectiveRadius(currentBlurRadius() * (blurStrengthPx / 25f))
+        }
     }
 
     if (fallbackBlur && !disableBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -560,10 +567,7 @@ const val FlatBarScrimAlpha = 0.45f
 
 // whether bars blur progressively; off, they're flat with a hairline, and their own fading scrims turn into one tint
 @Composable
-fun rememberProgressiveBlur(): Boolean {
-    val (enabled) = rememberPreference(com.mochyy.mochymusic.constants.EnableProgressiveBlurKey, defaultValue = true)
-    return enabled
-}
+fun rememberProgressiveBlur(): Boolean = LocalProgressiveBlur.current
 
 @Composable
 fun ProgressiveGlassBackground(

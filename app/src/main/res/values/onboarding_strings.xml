@@ -28,7 +28,7 @@
     <string name="onb_import">Import</string>
     <string name="onb_import_desc">import music, playlists and albums from supported providers like Apple Music, Spotify, Tidal and YouTube Music</string>
     <string name="onb_import_backup_title">Import from backup</string>
-    <string name="onb_import_backup_desc">if you by any chance have a Mochy backup</string>
+    <string name="onb_import_backup_desc">if you by any chance have a Laras backup</string>
 
     <!-- restoring previous data -->
     <string name="onb_all_set">All set!</string>

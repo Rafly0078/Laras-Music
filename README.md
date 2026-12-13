@@ -1,8 +1,6 @@
-> **Laras** is a modified fork maintained by PiwApiw, based on Mochy Music by realidkroo. The original GPL-3.0 licence and source attribution are retained; see [NOTICE](NOTICE) and [LICENSE](LICENSE).
 >
 > The source code is hosted in the [public Laras repository](https://github.com/Rafly0078/Laras-Music). No downloadable APK release has been published yet. Upstream release and community links are not Laras links.
 >
-> Upstream source: [Mochy Music by realidkroo](https://github.com/realidkroo/mochy-music).
 
 <div align="center">
   <img src="assets/laras-logo.svg" alt="Laras music player logo" width="360" />
@@ -158,25 +156,11 @@ Laras is an independent, unofficial GPL-3.0 fork maintained by PiwApiw. It is pr
 - Laras does not host, store, or distribute music. Content is fetched from third-party services when requested and may stop working.
 - It is **not affiliated with, endorsed by, or sponsored by** YouTube, YouTube Music, Google, Spotify, Apple, Last.fm, Shazam, Discord, or any other connected service.
 - You are responsible for how you use the app, including service terms and local copyright law.
-- Laras began as a modified fork of Mochy Music by realidkroo; keep the original license and attribution notices.
 
 ---
 
-<!-- mochy-credit:start · f208ad37 -->
-## Forking Mochy
+## These incredible project helped Laras a lot! check them out too :3
 
-Forks are welcome, that's what open source is for! Just two asks:
-
-- **Keep the credit.** If you rename it, please keep credits of this app, the other project that helped mochy possible.
-- **Keep it free.** Mochy is not monetized and never will be. Please don't put features behind a paywall. A donation page is fine.
-
-<!-- mochy-credit:end -->
-
----
-
-## These incredible project helped mochy a lot! check them out too :3
-
-- **Mochy Music** by [realidkroo](https://github.com/realidkroo) ([Repository](https://github.com/realidkroo/mochy-music)) — Laras is a modified fork of this app; its original attribution and GPL-3.0 notices remain intact.
 - **ViviMusic** by [vivizzz007Z](https://github.com/vivizzz007Z) )[Their repo](https://github.com/vivizzz007/vivi-music)) -- For the base app. This app is a fork from this project.
 - **Metrolist** by [Mostafa Alagamy](https://github.com/mostafaalagamy) ([Repository](https://github.com/mostafaalagamy/Metrolist)) -- For the base framework.
 - **SimpMusic** by [maxrave-dev](https://github.com/maxrave-dev) ([Repository](https://github.com/maxrave-dev/SimpMusic)) -- For the lyrics API provider.
@@ -190,7 +174,7 @@ Forks are welcome, that's what open source is for! Just two asks:
 
 ---
 
-## Open source APIs mochy talks to!!
+## Open source APIs Laras talks to!!
 
 These are the open source apis and server we get gets its lyrics, streams and data from. They r free for everyone because of these good people, so go give them a star!
 

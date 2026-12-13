@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,13 +69,14 @@ fun StyleLyricsPage(
         modifier = modifier,
         onCoveredChange = onCoveredChange,
         modulateAlpha = true,
-    ) { nav, backgroundStyle ->
+    ) { nav, backgroundStyle, fullyLaid ->
         LyricsScreen(
             onClose = onClose,
             screenHeight = screenHeight,
             contentBottomInset = nav + 28.dp,
             onSwitchSource = onSwitchSource,
             onCoverBackdrop = backgroundStyle.takesSoftLight,
+            isFullOpen = fullyLaid,
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -87,7 +90,7 @@ fun StyleQueuePage(
     modifier: Modifier = Modifier,
     onCoveredChange: (Boolean) -> Unit = {},
 ) {
-    StyleOverlayPage(open = open, onClose = onClose, modifier = modifier, onCoveredChange = onCoveredChange) { nav, _ ->
+    StyleOverlayPage(open = open, onClose = onClose, modifier = modifier, onCoveredChange = onCoveredChange) { nav, _, _ ->
         QueueScreen(
             onClose = onClose,
             contentBottomInset = nav + 28.dp,
@@ -106,7 +109,7 @@ private fun StyleOverlayPage(
     onCoveredChange: (Boolean) -> Unit,
     // the rows fade one by one instead of in one buffer, which would cut soft-lit lyrics off from the background
     modulateAlpha: Boolean = false,
-    content: @Composable (nav: Dp, backgroundStyle: com.mochyy.mochymusic.constants.PlayerBackgroundStyle) -> Unit,
+    content: @Composable (nav: Dp, backgroundStyle: com.mochyy.mochymusic.constants.PlayerBackgroundStyle, fullyLaid: Boolean) -> Unit,
 ) {
     val shown = remember { Animatable(0f) }
     LaunchedEffect(open) {
@@ -114,9 +117,13 @@ private fun StyleOverlayPage(
     }
     BackHandler(enabled = open, onBack = onClose)
     val currentOnCovered by androidx.compose.runtime.rememberUpdatedState(onCoveredChange)
+    var covered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { shown.value >= 0.999f }
-            .collect { currentOnCovered(it) }
+            .collect {
+                covered = it
+                currentOnCovered(it)
+            }
     }
     if (!open && shown.value < 0.001f) return
 
@@ -193,7 +200,7 @@ private fun StyleOverlayPage(
                     }
                 }
             }
-            content(nav, backgroundStyle)
+            content(nav, backgroundStyle, covered)
         }
     }
 }

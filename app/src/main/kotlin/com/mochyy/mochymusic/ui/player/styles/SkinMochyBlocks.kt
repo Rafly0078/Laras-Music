@@ -77,6 +77,8 @@ internal fun SkinMochyLyrics(block: SkinBlock.MochyLyrics, context: SkinContext,
             screenHeight = maxHeight,
             contentBottomInset = 0.dp,
             showHeader = block.header,
+            // a block embedded in a scrolling style is not a page being read, so it never holds the screen awake
+            isFullOpen = false,
             modifier = Modifier.fillMaxSize(),
         )
     }

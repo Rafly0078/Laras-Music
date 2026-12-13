@@ -113,6 +113,13 @@ object SpotifyCanvasProvider {
         refresh(context.applicationContext, cookie, delayMs = 0L)
     }
 
+    // exposes a live signed-in web-player token when one is already warm, without opening a webview
+    internal fun currentAccessToken(): Pair<String, String?>? {
+        val cookie = signedInCookie() ?: return null
+        val t = token?.takeIf { tokenFor == cookie && System.currentTimeMillis() < tokenExp - 30_000 } ?: return null
+        return t to clientId
+    }
+
     // signing out drops the token and every miss, the next account may have other luck
     fun forget() {
         token = null

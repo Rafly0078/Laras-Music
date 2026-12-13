@@ -193,12 +193,13 @@ class TrackMatcher(
         private val ARTIST_SPLIT = Regex("\\s*(,|&|;|/|\\sx\\s|\\sand\\s|\\sfeat\\.?\\s|\\sft\\.?\\s|\\sfeaturing\\s|\\swith\\s)\\s*", RegexOption.IGNORE_CASE)
         private val NON_WORD = Regex("[^\\p{L}\\p{N}]+")
         private val MARKS = Regex("\\p{M}+")
+        private val MULTI_SPACE = Regex("\\s+")
 
         fun splitArtists(artist: String): List<String> =
             artist.replace('\u00A0', ' ').split(ARTIST_SPLIT).map { it.trim() }.filter { it.isNotEmpty() }
 
         private fun cleanTitleForSearch(title: String): String =
-            title.replace(NOISE_IN_BRACKETS, " ").replace(DASH_SUFFIX, "").replace(FEAT_TAIL, "").replace(Regex("\\s+"), " ").trim()
+            title.replace(NOISE_IN_BRACKETS, " ").replace(DASH_SUFFIX, "").replace(FEAT_TAIL, "").replace(MULTI_SPACE, " ").trim()
                 .ifEmpty { title }
 
         fun normalizeTitle(title: String): String = normalizeText(cleanTitleForSearch(title))

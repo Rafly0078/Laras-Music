@@ -22,7 +22,7 @@
     <string name="import_sync_tunemymusic_desc">Amazon Music, SoundCloud, Deezer ve daha fazlası</string>
     <string name="import_sync_tunemymusic_detail">Amazon Music, SoundCloud veya Deezer kütüphaneleri gibi diğer tüm servisler</string>
     <string name="import_sync_backup_title">Yedek</string>
-    <string name="import_sync_export_csv_title">Mochy CSV\'sine aktar</string>
+    <string name="import_sync_export_csv_title">Laras CSV\'sine aktar</string>
     <string name="import_sync_export_csv_desc">Beğenilen şarkılar ve çalma listeleri</string>
     <string name="import_sync_export_csv_detail">Beğenilen şarkılar ve çalma listeleri, İçe aktar → Laras yedeği bölümünden geri yükle</string>
     <string name="import_sync_exporting">Dışa aktarılıyor…</string>
@@ -80,13 +80,13 @@
     <string name="import_provider_ytm_desc">Beğenilen müzik ve çalma listelerin, tam şarkılar · senkronu da destekler</string>
     <string name="import_provider_tidal_desc">Parçalarım ve çalma listelerin</string>
     <string name="import_providers_link_header">Veya herkese açık bir bağlantı yapıştır</string>
-    <string name="import_link_spotify_desc">Herkese açık çalma listeleri (ilk 100 şarkı) ve albümler</string>
+    <string name="import_link_spotify_desc">Herkese açık çalma listeleri ve albümler</string>
     <string name="import_link_apple_music_desc">Herkese açık çalma listeleri ve albümler</string>
     <string name="import_link_deezer_desc">Herkese açık çalma listeleri ve albümler, her uzunlukta</string>
     <string name="import_link_youtube_desc">Çalma listeleri ve albümler, tam şarkılar, arama yok</string>
     <string name="import_providers_file_header">Dosyadan</string>
-    <string name="import_Laras_backup_title">Laras yedeği</string>
-    <string name="import_mochy_backup_desc">Mochy CSV\'sine aktar seçeneğinden gelen bir CSV. Tam şarkıları geri yükler</string>
+    <string name="import_mochy_backup_title">Laras yedeği</string>
+    <string name="import_mochy_backup_desc">Laras CSV\'sine aktar seçeneğinden gelen bir CSV. Tam şarkıları geri yükler</string>
     <string name="import_tunemymusic_csv_desc">Özel çalma listeleri, beğenilen şarkılar ve diğer tüm servisler</string>
     <string name="import_providers_other_header">Diğer servisler</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

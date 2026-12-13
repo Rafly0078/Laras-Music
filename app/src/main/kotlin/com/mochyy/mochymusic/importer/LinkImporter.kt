@@ -8,16 +8,27 @@ import com.music.innertube.utils.completed
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import android.util.Base64
+import com.mochyy.mochymusic.canvas.SpotifyCanvasProvider
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.content.TextContent
+import java.util.UUID
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 
 enum class LinkSource(val label: String, val example: String) {
     SPOTIFY("Spotify", "https://open.spotify.com/playlist/…"),
@@ -47,6 +58,27 @@ object LinkImporter {
 
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+    private const val DESKTOP_USER_AGENT =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    private const val SPOTIFY_PATHFINDER_URL = "https://api-partner.spotify.com/pathfinder/v2/query"
+    private const val SPOTIFY_CLIENT_TOKEN_URL = "https://clienttoken.spotify.com/v1/clienttoken"
+    private const val SPOTIFY_KNOWN_PLAYLIST_HASH = "21ea11a6ac75a5f3e01fd365d29c18e0a4a8b7dc09f89bbb5d73910190c6acaf"
+    private const val SPOTIFY_FALLBACK_CLIENT_VERSION = "1.3.13.1057.g8fe4b2a43d9d"
+    private const val SPOTIFY_MAX_PAGES = 200
+    private const val SPOTIFY_HASH_TTL_MS = 12 * 3_600_000L
+
+    private val SPOTIFY_SP_T_REGEX = Regex("sp_t=([^;]+)")
+    private val SPOTIFY_APP_CONFIG_REGEX = Regex("<script id=\"appServerConfig\" type=\"text/plain\">([^<]+)</script>")
+    private val SPOTIFY_WEB_PLAYER_JS_REGEX = Regex("https://open\\.spotifycdn\\.com/cdn/build/web-player/[A-Za-z0-9._~-]+\\.js")
+    private val SPOTIFY_QUERY_HASH_REGEX = Regex("[\"'](fetchPlaylist(?:Contents)?)[\"']\\s*,\\s*[\"']query[\"']\\s*,\\s*[\"']([0-9a-f]{64})[\"']")
+
+    @Volatile private var spotifyClientVersion: String? = null
+    @Volatile private var spotifyDeviceId: String? = null
+    @Volatile private var spotifyCachedClientToken: String? = null
+    @Volatile private var spotifyClientTokenFor: String? = null
+    @Volatile private var spotifyClientTokenExp: Long = 0L
+    @Volatile private var spotifyPlaylistHashes: Map<String, String> = emptyMap()
+    @Volatile private var spotifyHashesFetchedAt: Long = 0L
 
     private val SPOTIFY_REGEX = Regex("(?:open\\.spotify\\.com/(?:intl-[a-zA-Z-]+/)?(?:embed/)?|spotify:)(playlist|album)[/:]([A-Za-z0-9]{22})")
     private val APPLE_REGEX = Regex("music\\.apple\\.com/[a-z]{2}/(playlist|album)/(?:[^/?#]+/)?(pl\\.[A-Za-z0-9-]+|\\d+)")
@@ -119,26 +151,303 @@ object LinkImporter {
         }
     }
 
-    // spotify: the embed player page carries the track list for logged-out visitors
+    // spotify: the embed player page carries the first 100 tracks plus an anonymous session token;
+    // playlists at or over 100 tracks paginate through the web player's pathfinder GraphQL endpoint
 
     private suspend fun fetchSpotify(url: String): ParsedImport {
         val match = SPOTIFY_REGEX.find(url)
             ?: throw LinkImportException("Paste a Spotify playlist or album link.")
         val (type, id) = match.destructured
-        val parsed = parseSpotifyEmbed(getOk("https://open.spotify.com/embed/$type/$id", "Spotify"), type)
+        val embedHtml = getOk("https://open.spotify.com/embed/$type/$id", "Spotify")
+        var parsed = parseSpotifyEmbed(embedHtml, type)
+
+        val fullPageResponse = optional {
+            client.get("https://open.spotify.com/$type/$id") {
+                header("User-Agent", DESKTOP_USER_AGENT)
+                header("Accept-Language", "en-US,en;q=0.9")
+            }
+        }
+        val fullPageHtml = fullPageResponse
+            ?.takeIf { it.status.value in 200..299 }
+            ?.let { optional { it.bodyAsText() } }
+        val spT = fullPageResponse?.headers?.getAll("Set-Cookie")
+            ?.firstNotNullOfOrNull { SPOTIFY_SP_T_REGEX.find(it)?.groupValues?.get(1) }
+        if (spT != null) spotifyDeviceId = spT
+
+        val embedTracks = parsed.playlists.values.firstOrNull().orEmpty()
+        if (type == "playlist" && embedTracks.size >= SPOTIFY_EMBED_LIMIT) {
+            val (embedToken, embedClientId) = extractSpotifyEmbedSession(embedHtml)
+            val fullTracks = optional {
+                fetchSpotifyPlaylistViaPathfinder(
+                    playlistId = id,
+                    embedToken = embedToken,
+                    embedClientId = embedClientId,
+                    fullPageHtml = fullPageHtml,
+                    deviceId = spT,
+                )
+            }
+            if (!fullTracks.isNullOrEmpty() && fullTracks.size >= embedTracks.size) {
+                val playlistName = parsed.playlists.keys.first()
+                parsed = parsed.copy(
+                    playlists = mapOf(playlistName to fullTracks),
+                    warnings = emptyList(),
+                )
+            }
+        }
+
         val named = parsed.playlistOrigins.values.firstOrNull()?.author
-        val profile = optional { spotifyProfile(type, id) }
+        val profile = optional { spotifyProfile(type, id, fullPageHtml) }
         val author = profile?.copy(name = named?.name ?: profile.name) ?: named
         return parsed.from(PlaylistOrigin(remoteId = id, remoteUrl = "https://open.spotify.com/$type/$id", author = author))
     }
 
     /** the owner's page is only linked from the full playlist page (an album links its artist), and their picture sits on that page */
-    private suspend fun spotifyProfile(type: String, id: String): PlaylistAuthor? {
-        val page = getOk("https://open.spotify.com/$type/$id", "Spotify")
+    private suspend fun spotifyProfile(type: String, id: String, preloadedPage: String? = null): PlaylistAuthor? {
+        val page = preloadedPage ?: getOk("https://open.spotify.com/$type/$id", "Spotify")
         val profileUrl = metaContent(page, if (type == "album") "music:musician" else "music:creator") ?: return null
         val profile = getOk(profileUrl, "Spotify")
         val name = metaContent(profile, "og:title") ?: return null
         return PlaylistAuthor(name = name, avatarUrl = metaContent(profile, "og:image"), profileUrl = profileUrl)
+    }
+
+    private fun extractSpotifyEmbedSession(html: String): Pair<String?, String?> {
+        val data = Regex("<script id=\"__NEXT_DATA__\" type=\"application/json\">(.*?)</script>", RegexOption.DOT_MATCHES_ALL)
+            .find(html)?.groupValues?.get(1) ?: return null to null
+        val settings = runCatching { json.parseToJsonElement(data) }.getOrNull()
+            ?.path("props", "pageProps", "state", "settings").obj() ?: return null to null
+        val token = settings.path("session").obj()?.string("accessToken")
+        val clientId = settings.string("clientId")
+        return token to clientId
+    }
+
+    private fun extractSpotifyClientVersion(html: String?): String? {
+        val raw = html?.let { SPOTIFY_APP_CONFIG_REGEX.find(it)?.groupValues?.get(1) } ?: return null
+        return runCatching {
+            val decoded = String(Base64.decode(raw, Base64.DEFAULT), Charsets.UTF_8)
+            json.parseToJsonElement(decoded).obj()?.string("clientVersion")
+        }.getOrNull()
+    }
+
+    private suspend fun spotifyPlaylistHashes(pageHtml: String?, forceRefresh: Boolean = false): Map<String, String> {
+        val now = System.currentTimeMillis()
+        val cached = spotifyPlaylistHashes
+        if (!forceRefresh && cached.isNotEmpty() && now - spotifyHashesFetchedAt < SPOTIFY_HASH_TTL_MS) {
+            return cached
+        }
+        val html = pageHtml ?: optional {
+            client.get("https://open.spotify.com/") {
+                header("User-Agent", DESKTOP_USER_AGENT)
+            }.takeIf { it.status.value in 200..299 }?.bodyAsText()
+        }
+        val found = LinkedHashMap<String, String>()
+        if (html != null) {
+            val scripts = SPOTIFY_WEB_PLAYER_JS_REGEX.findAll(html).map { it.value }.distinct().take(6)
+            for (scriptUrl in scripts) {
+                val js = optional {
+                    client.get(scriptUrl) {
+                        header("User-Agent", DESKTOP_USER_AGENT)
+                    }.takeIf { it.status.value in 200..299 }?.bodyAsText()
+                } ?: continue
+                SPOTIFY_QUERY_HASH_REGEX.findAll(js).forEach { m ->
+                    found[m.groupValues[1]] = m.groupValues[2]
+                }
+                if ("fetchPlaylistContents" in found && "fetchPlaylist" in found) break
+            }
+        }
+        if (found.isNotEmpty()) {
+            spotifyPlaylistHashes = found
+            spotifyHashesFetchedAt = now
+            return found
+        }
+        return mapOf(
+            "fetchPlaylistContents" to SPOTIFY_KNOWN_PLAYLIST_HASH,
+            "fetchPlaylist" to SPOTIFY_KNOWN_PLAYLIST_HASH,
+        )
+    }
+
+    private suspend fun spotifyClientToken(clientId: String, clientVersion: String, deviceId: String?): String? {
+        val now = System.currentTimeMillis()
+        val cached = spotifyCachedClientToken
+        if (cached != null && spotifyClientTokenFor == clientId && now < spotifyClientTokenExp - 30_000L) {
+            return cached
+        }
+        val payload = buildJsonObject {
+            putJsonObject("client_data") {
+                put("client_version", clientVersion)
+                put("client_id", clientId)
+                putJsonObject("js_sdk_data") {
+                    put("device_brand", "unknown")
+                    put("device_model", "unknown")
+                    put("os", "windows")
+                    put("os_version", "NT 10.0")
+                    put("device_id", deviceId ?: spotifyDeviceId ?: UUID.randomUUID().toString())
+                    put("device_type", "computer")
+                }
+            }
+        }.toString()
+        val response = client.post(SPOTIFY_CLIENT_TOKEN_URL) {
+            header("Accept", "application/json")
+            header("User-Agent", DESKTOP_USER_AGENT)
+            setBody(TextContent(payload, ContentType.Application.Json))
+        }
+        if (response.status.value !in 200..299) return null
+        val root = runCatching { json.parseToJsonElement(response.bodyAsText()).obj() }.getOrNull() ?: return null
+        val granted = root["granted_token"].obj() ?: return null
+        val token = granted.string("token") ?: return null
+        val ttlSec = granted.long("expires_after_seconds") ?: 3600L
+        spotifyCachedClientToken = token
+        spotifyClientTokenFor = clientId
+        spotifyClientTokenExp = now + ttlSec * 1000L
+        return token
+    }
+
+    private suspend fun fetchSpotifyPlaylistViaPathfinder(
+        playlistId: String,
+        embedToken: String?,
+        embedClientId: String?,
+        fullPageHtml: String?,
+        deviceId: String?,
+    ): List<ImportedTrack>? {
+        val version = extractSpotifyClientVersion(fullPageHtml)?.also { spotifyClientVersion = it }
+            ?: spotifyClientVersion
+            ?: SPOTIFY_FALLBACK_CLIENT_VERSION
+
+        val candidates = buildList {
+            SpotifyCanvasProvider.currentAccessToken()?.let { (signedInToken, signedInClientId) ->
+                add(signedInToken to (signedInClientId ?: embedClientId))
+            }
+            if (!embedToken.isNullOrBlank()) {
+                add(embedToken to embedClientId)
+            }
+        }.distinctBy { it.first }
+        if (candidates.isEmpty()) return null
+
+        var hashes = spotifyPlaylistHashes(fullPageHtml, forceRefresh = false)
+        var refreshedHashes = false
+        val uri = "spotify:playlist:$playlistId"
+
+        for ((token, clientId) in candidates) {
+            val clientToken = clientId?.let { optional { spotifyClientToken(it, version, deviceId) } }
+            for (operation in listOf("fetchPlaylistContents", "fetchPlaylist")) {
+                val tracks = mutableListOf<ImportedTrack>()
+                var previousItems: JsonArray? = null
+                var offset = 0
+                var pages = 0
+                var completed = false
+
+                while (pages++ < SPOTIFY_MAX_PAGES) {
+                    val hash = hashes[operation] ?: SPOTIFY_KNOWN_PLAYLIST_HASH
+                    val body = buildJsonObject {
+                        putJsonObject("variables") {
+                            put("uri", uri)
+                            put("offset", offset)
+                            put("limit", SPOTIFY_EMBED_LIMIT)
+                            put("includeEpisodeContentRatingsV2", false)
+                            if (operation == "fetchPlaylist") put("enableWatchFeedEntrypoint", false)
+                        }
+                        put("operationName", operation)
+                        putJsonObject("extensions") {
+                            putJsonObject("persistedQuery") {
+                                put("version", 1)
+                                put("sha256Hash", hash)
+                            }
+                        }
+                    }.toString()
+
+                    var pageJson: JsonObject? = null
+                    var retryHash = false
+                    for (attempt in 0 until 3) {
+                        val response = client.post(SPOTIFY_PATHFINDER_URL) {
+                            header("Authorization", "Bearer $token")
+                            header("Accept", "application/json")
+                            header("Origin", "https://open.spotify.com")
+                            header("Referer", "https://open.spotify.com/")
+                            header("User-Agent", DESKTOP_USER_AGENT)
+                            header("app-platform", "WebPlayer")
+                            header("spotify-app-version", version)
+                            if (clientToken != null) header("client-token", clientToken)
+                            setBody(TextContent(body, ContentType.Application.Json))
+                        }
+                        val status = response.status.value
+                        if (status in 200..299) {
+                            val raw = response.bodyAsText()
+                            val parsed = runCatching { json.parseToJsonElement(raw).obj() }.getOrNull()
+                            if (parsed?.get("data").obj() != null) {
+                                pageJson = parsed
+                                break
+                            }
+                            if (!refreshedHashes && raw.contains("PersistedQueryNotFound", ignoreCase = true)) {
+                                hashes = spotifyPlaylistHashes(null, forceRefresh = true)
+                                refreshedHashes = true
+                                retryHash = true
+                            }
+                            break
+                        }
+                        if (status == 429 || status == 502 || status == 503) {
+                            val waitSec = (response.headers["Retry-After"]?.trim()?.toLongOrNull() ?: (1L shl attempt)).coerceIn(1, 10)
+                            delay(waitSec * 1000L)
+                            continue
+                        }
+                        break
+                    }
+                    if (retryHash) {
+                        pages--
+                        continue
+                    }
+                    val content = pageJson?.path("data", "playlistV2", "content").obj() ?: break
+                    val items = content["items"] as? JsonArray ?: break
+                    val totalCount = content.long("totalCount")?.toInt()
+                    if (items.isEmpty() || items == previousItems) {
+                        completed = tracks.isNotEmpty()
+                        break
+                    }
+                    tracks += parseSpotifyPathfinderItems(items)
+                    previousItems = items
+                    offset += items.size
+                    if (totalCount != null && offset >= totalCount) {
+                        completed = true
+                        break
+                    }
+                }
+                if (completed && tracks.isNotEmpty()) return tracks
+            }
+        }
+        return null
+    }
+
+    private fun parseSpotifyPathfinderItems(items: JsonArray): List<ImportedTrack> = items.flatMap { item ->
+        val found = mutableListOf<ImportedTrack>()
+        collectSpotifyTracks(item, null, found)
+        val addedAt = dateMs(item.path("addedAt").obj()?.string("isoString"))
+        if (addedAt == null) found else found.map { it.copy(addedAtMs = addedAt) }
+    }
+
+    private fun collectSpotifyTracks(element: JsonElement, parentUri: String?, out: MutableList<ImportedTrack>) {
+        when (element) {
+            is JsonArray -> element.forEach { collectSpotifyTracks(it, null, out) }
+            is JsonObject -> {
+                val uri = element.string("uri") ?: parentUri
+                val name = element.string("name")
+                val isTrack = element.string("__typename") == "Track" || uri?.startsWith("spotify:track:") == true
+                if (isTrack && name != null) {
+                    out += ImportedTrack(
+                        title = name,
+                        artist = element.path("artists", "items").array()
+                            .mapNotNull { it.path("profile")?.obj()?.string("name") ?: it.obj()?.string("name") }
+                            .joinToString(", "),
+                        album = element.path("albumOfTrack").obj()?.string("name"),
+                        durationMs = (element.path("trackDuration") ?: element.path("duration"))?.obj()?.long("totalMilliseconds"),
+                        sourceId = uri?.takeIf { it.startsWith("spotify:track:") },
+                    )
+                    return
+                }
+                element.forEach { (key, value) ->
+                    val childUri = if (key == "data") element.string("_uri") else null
+                    collectSpotifyTracks(value, childUri, out)
+                }
+            }
+            else -> Unit
+        }
     }
 
     internal fun parseSpotifyEmbed(html: String, type: String): ParsedImport {
@@ -166,7 +475,7 @@ object LinkImporter {
 
         val warnings = buildList {
             if (type == "playlist" && tracks.size >= SPOTIFY_EMBED_LIMIT) {
-                add("Spotify only shares the first $SPOTIFY_EMBED_LIMIT songs of a playlist through links. For the whole playlist, use the TuneMyMusic CSV option.")
+                add("Spotify only shared the first $SPOTIFY_EMBED_LIMIT songs of this playlist through the link. For the whole playlist, sign in to Spotify or use the TuneMyMusic CSV option.")
             }
         }
         val cover = (entity.path("coverArt", "sources") as? JsonArray).orEmpty()

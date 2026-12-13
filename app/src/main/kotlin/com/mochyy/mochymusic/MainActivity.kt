@@ -905,6 +905,18 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.constants.BlurQualityKey,
                     com.mochyy.mochymusic.ui.component.DefaultBlurQuality,
                 )
+                val disableBlur by rememberPreference(
+                    com.mochyy.mochymusic.constants.DisableBlurKey,
+                    defaultValue = false,
+                )
+                val blurStrengthPx by rememberPreference(
+                    com.mochyy.mochymusic.constants.BlurStrengthPxKey,
+                    defaultValue = 25f,
+                )
+                val enableProgressiveBlur by rememberPreference(
+                    com.mochyy.mochymusic.constants.EnableProgressiveBlurKey,
+                    defaultValue = true,
+                )
                 val swipeToSong by rememberPreference(SwipeToSongKey, false)
 
                 val setupCompleted by rememberPreference(com.mochyy.mochymusic.constants.SetupCompletedKey, false)
@@ -934,6 +946,9 @@ class MainActivity : ComponentActivity() {
                     LocalSwipeToSong provides swipeToSong,
                     LocalLaunchIntro provides launchIntro,
                     com.mochyy.mochymusic.ui.component.LocalBlurQuality provides blurQuality,
+                    com.mochyy.mochymusic.ui.component.LocalDisableBlur provides disableBlur,
+                    com.mochyy.mochymusic.ui.component.LocalBlurStrengthPx provides blurStrengthPx,
+                    com.mochyy.mochymusic.ui.component.LocalProgressiveBlur provides enableProgressiveBlur,
                 ) {
                     com.mochyy.mochymusic.ui.component.PopupSheetHost(
                         states = listOf(

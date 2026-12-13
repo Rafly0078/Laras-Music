@@ -239,6 +239,11 @@ fun LyricsScreen(
     // the page sits right on a cover-coloured background, so resting lines can soft-light onto it
     onCoverBackdrop: Boolean = false,
 
+    // whether the page has finished opening; the screen stays awake only from here, so a
+    // half-open page morphing in or out never holds the display for nothing. null (the
+    // embedded panels, where there is no opening) counts as always open
+    isFullOpen: Boolean? = true,
+
     modifier: Modifier = Modifier,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
@@ -259,6 +264,19 @@ fun LyricsScreen(
 
     LaunchedEffect(mediaMetadata?.id) {
         mediaMetadata?.let(viewModel::ensureLyricsLoaded)
+    }
+
+    // an open lyrics page reads like a video being watched, so the screen stays awake while it
+    // is fully open - but only until the song actually ends; a manual pause keeps it awake.
+    // the manual keep-screen-on preference still wins on its own, so leaving the page falls
+    // back to it rather than forcing the screen dark
+    val (manualKeepScreenOn) = rememberPreference(com.mochyy.mochymusic.constants.KeepScreenOn, defaultValue = false)
+    val playbackState by playerConnection.playbackState.collectAsState()
+    val lyricsKeepScreenOn = (isFullOpen ?: true) && playbackState != Player.STATE_ENDED
+    val windowView = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(lyricsKeepScreenOn, manualKeepScreenOn) {
+        windowView.keepScreenOn = lyricsKeepScreenOn || manualKeepScreenOn
+        onDispose { windowView.keepScreenOn = manualKeepScreenOn }
     }
 
     val context = LocalContext.current

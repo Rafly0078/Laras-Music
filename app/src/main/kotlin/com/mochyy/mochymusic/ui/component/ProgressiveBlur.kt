@@ -197,8 +197,16 @@ internal fun ProgressiveBlurBands(
     // low quality only ever uses one band, so skip allocating four idle graphics layers
     val layer0 = rememberGraphicsLayer()
     val frame0 = rememberGraphicsLayer()
-    val layers = if (low) arrayOf(layer0) else arrayOf(layer0, rememberGraphicsLayer(), rememberGraphicsLayer())
-    val frames = if (low) arrayOf(frame0) else arrayOf(frame0, rememberGraphicsLayer(), rememberGraphicsLayer())
+    val layer1 = if (low) null else rememberGraphicsLayer()
+    val layer2 = if (low) null else rememberGraphicsLayer()
+    val frame1 = if (low) null else rememberGraphicsLayer()
+    val frame2 = if (low) null else rememberGraphicsLayer()
+    val layers = remember(low, layer0, layer1, layer2) {
+        if (low) arrayOf(layer0) else arrayOf(layer0, layer1!!, layer2!!)
+    }
+    val frames = remember(low, frame0, frame1, frame2) {
+        if (low) arrayOf(frame0) else arrayOf(frame0, frame1!!, frame2!!)
+    }
     val plan = remember { BandPlan() }
     val effects = remember { Array(MaxBands) { BandEffect() } }
 

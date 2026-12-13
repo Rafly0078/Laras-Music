@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -26,16 +27,30 @@ fun OnlineBlur(
     thumbnailUrl: String?,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val imageRequest = remember(context, thumbnailUrl) {
+        thumbnailUrl?.let { url ->
+            ImageRequest.Builder(context)
+                .data(url.resize(48, 48))
+                .size(48, 48)
+                .allowHardware(false)
+                .transformations(BackdropBlurTransformation(radiusPx = 4))
+                .build()
+        }
+    }
+    val scrimBrush = remember(surfaceColor) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                surfaceColor.copy(alpha = 0.6f)
+            )
+        )
+    }
     Box(modifier = modifier) {
-        if (thumbnailUrl != null) {
-
+        if (imageRequest != null) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(thumbnailUrl.resize(48, 48))
-                    .size(48, 48)
-                    .allowHardware(false)
-                    .transformations(BackdropBlurTransformation(radiusPx = 4))
-                    .build(),
+                model = imageRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -47,14 +62,7 @@ fun OnlineBlur(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-                        )
-                    )
-                )
+                .background(scrimBrush)
         )
     }
 }

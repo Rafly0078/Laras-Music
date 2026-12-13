@@ -34,6 +34,11 @@ class BackdropBlurTransformation(private val radiusPx: Int) : Transformation() {
         output.setPixels(pixels, 0, width, 0, 0, width, height)
         return output
     }
+
+    override fun equals(other: Any?): Boolean =
+        other is BackdropBlurTransformation && other.radiusPx == radiusPx
+
+    override fun hashCode(): Int = radiusPx
 }
 
 // three sliding-window box passes give a gaussian blur in o(w*h) regardless of radius, reusing one line buffer

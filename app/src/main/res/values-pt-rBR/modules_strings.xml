@@ -137,7 +137,7 @@
     <string name="modules_file_not_signed">Este módulo executa código próprio, por isso precisa ser assinado com a mesma chave do seu Laras. Esta cópia não foi assinada dessa forma. Obtenha a versão criada para sua compilação do Laras.</string>
     <string name="modules_code_broken">O código deste módulo não foi iniciado. Talvez tenha sido criado para outra versão do Laras.</string>
     <string name="modules_github_no_release">Esse projeto do GitHub ainda não publicou uma versão. Peça à pessoa que o criou para publicar uma versão com o arquivo .zip do módulo anexado.</string>
-    <string name="modules_github_no_module">A versão mais recente não contém um módulo. O Mochy procura um arquivo .zip com \"mochyymodule\" no nome, como glass.mochyymodule.zip.</string>
+    <string name="modules_github_no_module">A versão mais recente não contém um módulo. O Laras procura um arquivo .zip com \"mochyymodule\" no nome, como glass.mochyymodule.zip.</string>
     <string name="skin_customise_row">Personalizar %1$s</string>
     <string name="skin_customise_title">Personalizar</string>
     <string name="skin_audio_lossy">Com perdas</string>

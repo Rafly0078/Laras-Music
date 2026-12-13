@@ -245,10 +245,12 @@ private object SpotifyWebPlayer {
             put("offset", 0)
             put("limit", 100)
             put("enableWatchFeedEntrypoint", false)
+            put("includeEpisodeContentRatingsV2", false)
         }
         name == "fetchPlaylistContents" -> buildJsonObject {
             put("offset", 0)
             put("limit", 100)
+            put("includeEpisodeContentRatingsV2", false)
         }
         else -> buildJsonObject {
             put("offset", 0)

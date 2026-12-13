@@ -1352,6 +1352,7 @@ private fun PlayerSheet(
                     isSheetDragging = isSheetInTransition,
                     isMorphing = lyricsMorphing,
                     enterProgressProvider = { transition.cardMorphProgress(PlayerPage.LYRICS) },
+                    isFullOpen = lyricsPageProgress >= 0.999f,
                     morph = morph,
                     onSwitchSource = { showLyricsSource = true },
                     onCoverBackdrop = backgroundStyle.takesSoftLight,

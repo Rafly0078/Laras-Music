@@ -89,14 +89,14 @@
     <string name="import_provider_ytm_desc">Músicas curtidas e suas playlists, com correspondência exata das faixas · também compatível com sincronização</string>
     <string name="import_provider_tidal_desc">Minhas faixas e suas playlists</string>
     <string name="import_providers_link_header">Ou cole um link público</string>
-    <string name="import_link_spotify_desc">Playlists públicas (primeiras 100 músicas) e álbuns</string>
+    <string name="import_link_spotify_desc">Playlists públicas e álbuns</string>
     <string name="import_link_apple_music_desc">Playlists e álbuns públicos</string>
     <string name="import_link_deezer_desc">Playlists e álbuns públicos, sem limite de tamanho</string>
     <string name="import_link_youtube_desc">Playlists e álbuns, com correspondência exata das faixas, sem pesquisa</string>
     <string name="import_link_soundcloud_desc">Playlists e álbuns públicos</string>
     <string name="import_providers_file_header">De um arquivo</string>
-    <string name="import_Laras_backup_title">Backup do Laras</string>
-    <string name="import_Laras_backup_desc">Um CSV criado por Exportar para CSV do Laras. Restaura as músicas exatas.</string>
+    <string name="import_mochy_backup_title">Backup do Laras</string>
+    <string name="import_mochy_backup_desc">Um CSV criado por Exportar para CSV do Laras. Restaura as músicas exatas.</string>
     <string name="import_tunemymusic_csv_desc">Playlists privadas, músicas curtidas e qualquer outro serviço</string>
     <string name="import_providers_other_header">Outros serviços</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

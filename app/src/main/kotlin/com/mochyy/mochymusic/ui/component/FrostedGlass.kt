@@ -149,7 +149,7 @@ fun FrostedChromeGlass(
 internal fun rememberChromeModuleGlass(): com.mochyy.mochymusic.modules.skin.ActiveGlass? {
     // android 13+ runs native agsl, 10-12 runs the gles 3.0 fallback, and 7-9 uses an optional static fallback; blur off keeps plain chrome
     val (style) = rememberEnumPreference(ChromeGlassStyleKey, defaultValue = ChromeGlassStyle.FROSTED)
-    val (blurOff) = rememberPreference(DisableBlurKey, defaultValue = false)
+    val blurOff = LocalDisableBlur.current
     val glass = com.mochyy.mochymusic.modules.skin.ActiveSkin.glass ?: return null
     if (style != ChromeGlassStyle.MODULE || blurOff) return null
     val liveSupported = when {

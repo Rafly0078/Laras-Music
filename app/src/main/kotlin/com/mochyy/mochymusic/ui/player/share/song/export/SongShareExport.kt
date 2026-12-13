@@ -247,7 +247,7 @@ internal suspend fun exportVideo(
         }
     }
     val totalFrames = (session.windowLengthMs * fps / 1000L).coerceAtLeast(1L)
-    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames) }
+    val source = frames?.let { ExportFrames(it, playhead, session.windowStartMs, job, totalFrames, opaque = background == null) }
     var finalWidth = exportWidth
     var finalHeight = quality.height
     try {
@@ -259,7 +259,7 @@ internal suspend fun exportVideo(
         }
         val width = finalWidth
         val height = finalHeight
-        val foreground = source?.let { listOf(ForegroundEffect(it::frameAt)) }.orEmpty()
+        val foreground = source?.let { listOf(ForegroundEffect(it)) }.orEmpty()
         val frost = if (!cardOnly && background != null && layers.card && layers.glass) cardFrost(session, width, height) else null
 
         val carrier = EditedMediaItem.Builder(
@@ -404,7 +404,7 @@ private fun exportDir(context: Context): File = File(context.cacheDir, ExportDir
 private fun newExportFile(context: Context, extension: String): File {
     val dir = exportDir(context)
     dir.listFiles()?.filter { it.name != "carrier.png" && System.currentTimeMillis() - it.lastModified() > 60_000L }?.forEach { it.delete() }
-    return File(dir, "mochy-${System.currentTimeMillis()}.$extension")
+    return File(dir, "laras-${System.currentTimeMillis()}.$extension")
 }
 
 private fun webSources(context: Context, headers: Map<String, String>): MediaSource.Factory {
@@ -446,8 +446,14 @@ private suspend fun runTransformer(
                     continuation.resumeWithException(exportException)
                 }
             }
+            val videoEncoderSettings = VideoEncoderSettings.Builder()
+                .setBitrate(ShareEncoders.bitrateFor(quality, fps))
+                .setEncoderPerformanceParameters(Short.MAX_VALUE.toInt(), 0)
+                .build()
             val encoders = DefaultEncoderFactory.Builder(context)
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(ShareEncoders.bitrateFor(quality, fps)).build())
+                .setVideoEncoderSelector(ShareEncoders.hardwareFirstSelector)
+                .setRequestedVideoEncoderSettings(videoEncoderSettings)
+                .setCodecPriority(0)
                 .setEnableFallback(true)
                 .build()
             val loaders = DefaultAssetLoaderFactory(
@@ -460,6 +466,7 @@ private suspend fun runTransformer(
             val built = Transformer.Builder(context)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                .setMaxDelayBetweenMuxerSamplesMs(30_000L)
                 .setEncoderFactory(encoders)
                 .setAssetLoaderFactory(loaders)
                 .addListener(listener)

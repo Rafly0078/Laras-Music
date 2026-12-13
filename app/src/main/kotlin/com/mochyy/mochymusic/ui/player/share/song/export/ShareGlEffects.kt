@@ -3,7 +3,14 @@
 package com.mochyy.mochymusic.ui.player.share.song.export
 
 import android.content.Context
+import android.graphics.SurfaceTexture
 import android.opengl.GLES20
+import android.opengl.GLUtils
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.util.Log
+import android.view.Surface
 import androidx.media3.common.VideoFrameProcessingException
 import androidx.media3.common.util.GlProgram
 import androidx.media3.common.util.GlUtil
@@ -11,6 +18,10 @@ import androidx.media3.common.util.Size
 import androidx.media3.effect.BaseGlShaderProgram
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+private const val Tag = "SongShare"
 
 // every pass draws one quad over the whole frame; the texture position comes straight from the corner, bottom left at 0, 0
 private const val VertexShader = """
@@ -22,7 +33,7 @@ void main() {
 }
 """
 
-// shared by both blur passes: how far a point is from the card's rounded edge, below zero inside it
+// shared by both blur passes: symmetric tap pairing halves exp() calls while producing identical Gaussian weights
 private const val CardShape = """
 precision highp float;
 uniform vec2 uSize;
@@ -38,13 +49,18 @@ float cardDistance(vec2 p) {
 }
 vec4 blurAlong(sampler2D source, vec2 p, vec2 direction) {
   float stepPx = max(uSigma * 2.5 / 16.0, 0.5);
-  vec4 sum = vec4(0.0);
-  float total = 0.0;
-  for (int i = -16; i <= 16; i++) {
-    float x = float(i) * stepPx;
-    float w = exp(-0.5 * x * x / (uSigma * uSigma));
-    sum += texture2D(source, (p + direction * x) / uSize) * w;
-    total += w;
+  float invTwoSigma2 = -0.5 / (uSigma * uSigma);
+  vec2 uvStep = (direction * stepPx) / uSize;
+  vec2 baseUv = p / uSize;
+  vec4 sum = texture2D(source, baseUv);
+  float total = 1.0;
+  for (int i = 1; i <= 16; i++) {
+    float fi = float(i);
+    float x = fi * stepPx;
+    float w = exp(x * x * invTwoSigma2);
+    vec2 delta = uvStep * fi;
+    sum += (texture2D(source, baseUv + delta) + texture2D(source, baseUv - delta)) * w;
+    total += 2.0 * w;
   }
   return sum / total;
 }
@@ -79,7 +95,7 @@ void main() {
 }
 """
 
-// the card's frame laid over the video; it's premultiplied, as the gpu drew it, and its rows run top down
+// bitmap fallback: the card's frame laid over the video; premultiplied, rows top down
 private const val ForegroundShader = """
 precision highp float;
 uniform sampler2D uTexSampler;
@@ -90,6 +106,36 @@ varying vec2 vTexSamplingCoord;
 void main() {
   vec4 back = texture2D(uTexSampler, vTexSamplingCoord);
   vec4 front = texture2D(uForeground, vec2(vTexSamplingCoord.x * uForegroundScaleX, 1.0 - vTexSamplingCoord.y)) * uHasForeground;
+  gl_FragColor = vec4(front.rgb + back.rgb * (1.0 - front.a), 1.0);
+}
+"""
+
+// zero-copy GPU SurfaceTexture path (opaque Compose frame — skips sampling the unused carrier texture)
+private const val ExternalOpaqueShader = """
+#extension GL_OES_EGL_image_external : require
+precision highp float;
+uniform samplerExternalOES uForeground;
+uniform mat4 uTexTransform;
+varying vec2 vTexSamplingCoord;
+void main() {
+  vec2 fgCoord = (uTexTransform * vec4(vTexSamplingCoord, 0.0, 1.0)).xy;
+  vec4 front = texture2D(uForeground, fgCoord);
+  gl_FragColor = vec4(front.rgb, 1.0);
+}
+"""
+
+// zero-copy GPU SurfaceTexture path (transparent premultiplied Compose card composited over a video backdrop)
+private const val ExternalOverlayShader = """
+#extension GL_OES_EGL_image_external : require
+precision highp float;
+uniform sampler2D uTexSampler;
+uniform samplerExternalOES uForeground;
+uniform mat4 uTexTransform;
+varying vec2 vTexSamplingCoord;
+void main() {
+  vec4 back = texture2D(uTexSampler, vTexSamplingCoord);
+  vec2 fgCoord = (uTexTransform * vec4(vTexSamplingCoord, 0.0, 1.0)).xy;
+  vec4 front = texture2D(uForeground, fgCoord);
   gl_FragColor = vec4(front.rgb + back.rgb * (1.0 - front.a), 1.0);
 }
 """
@@ -113,9 +159,9 @@ internal class CardFrostEffect(private val frost: CardFrost) : GlEffect {
     override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = frost.radiusPx < 0.5f
 }
 
-// lays each frame of the card, drawn by compose for that exact moment, over the video
-internal class ForegroundEffect(private val frameAt: (presentationTimeUs: Long) -> FrameImage?) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = ForegroundProgram(frameAt)
+// lays each frame of the card, drawn by compose for that exact moment, over the video (direct GPU SurfaceTexture on API 29+, bitmap fallback otherwise)
+internal class ForegroundEffect(private val source: ExportFrames) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = ForegroundProgram(source)
 }
 
 private fun quadProgram(fragmentShader: String): GlProgram =
@@ -130,6 +176,9 @@ private fun quadProgram(fragmentShader: String): GlProgram =
 private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgram(false, 1) {
     private val across = quadProgram(AcrossShader)
     private val down = quadProgram(DownShader)
+    private val outputFboBuf = IntArray(1)
+    private val sizeUniform = FloatArray(2)
+    private val rectUniform = FloatArray(4)
     private var width = 0
     private var height = 0
     private var middleTexture = -1
@@ -142,6 +191,13 @@ private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgr
             middleFbo = GlUtil.createFboForTexture(middleTexture)
             width = inputWidth
             height = inputHeight
+            sizeUniform[0] = width.toFloat()
+            sizeUniform[1] = height.toFloat()
+            // gl counts rows from the bottom, so the card's top and bottom swap round
+            rectUniform[0] = frost.left
+            rectUniform[1] = height - frost.bottom
+            rectUniform[2] = frost.right
+            rectUniform[3] = height - frost.top
         }
         return Size(inputWidth, inputHeight)
     }
@@ -149,8 +205,7 @@ private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgr
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         try {
             // the frame's own output, which the base class bound before calling in
-            val output = IntArray(1)
-            GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, output, 0)
+            GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, outputFboBuf, 0)
 
             GlUtil.focusFramebufferUsingCurrentContext(middleFbo, width, height)
             across.use()
@@ -159,7 +214,7 @@ private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgr
             across.bindAttributesAndUniforms()
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
 
-            GlUtil.focusFramebufferUsingCurrentContext(output[0], width, height)
+            GlUtil.focusFramebufferUsingCurrentContext(outputFboBuf[0], width, height)
             down.use()
             setCard(down)
             down.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
@@ -171,10 +226,9 @@ private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgr
         }
     }
 
-    // gl counts rows from the bottom, so the card's top and bottom swap round
     private fun setCard(program: GlProgram) {
-        program.setFloatsUniform("uSize", floatArrayOf(width.toFloat(), height.toFloat()))
-        program.setFloatsUniform("uRect", floatArrayOf(frost.left, height - frost.bottom, frost.right, height - frost.top))
+        program.setFloatsUniform("uSize", sizeUniform)
+        program.setFloatsUniform("uRect", rectUniform)
         program.setFloatUniform("uCorner", frost.cornerPx)
         program.setFloatUniform("uSigma", frost.sigma)
     }
@@ -198,40 +252,177 @@ private class CardFrostProgram(private val frost: CardFrost) : BaseGlShaderProgr
     }
 }
 
-private class ForegroundProgram(private val frameAt: (Long) -> FrameImage?) : BaseGlShaderProgram(false, 1) {
-    private val program = quadProgram(ForegroundShader)
-    private var foregroundTexture = -1
+private class ForegroundProgram(private val source: ExportFrames) : BaseGlShaderProgram(false, 1) {
+    private var directMode = source.canRenderDirect
+    private var width = 0
+    private var height = 0
 
-    override fun configure(inputWidth: Int, inputHeight: Int): Size = Size(inputWidth, inputHeight)
+    // zero-copy GPU SurfaceTexture state (API 29+)
+    private var externalProgram: GlProgram? = null
+    private var externalTexture = -1
+    private var surfaceTexture: SurfaceTexture? = null
+    private var surface: Surface? = null
+    private var syncThread: HandlerThread? = null
+    private var syncHandler: Handler? = null
+    private val texTransform = GlUtil.create4x4IdentityMatrix()
+    @Volatile private var pendingFrameLatch: CountDownLatch? = null
+
+    // bitmap fallback state (API < 29 or if direct surface fails)
+    private var bitmapProgram: GlProgram? = null
+    private var foregroundTexture = -1
+    private var uploadedWidth = 0
+    private var uploadedHeight = 0
+
+    override fun configure(inputWidth: Int, inputHeight: Int): Size {
+        if (inputWidth != width || inputHeight != height) {
+            width = inputWidth
+            height = inputHeight
+            if (surfaceTexture != null) {
+                releaseDirectSurface()
+            }
+        }
+        return Size(inputWidth, inputHeight)
+    }
 
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         try {
-            // waits here, on the gl thread, while the main thread draws the card for this moment
-            val frame = frameAt(presentationTimeUs)
-            if (foregroundTexture == -1) foregroundTexture = GlUtil.generateTexture()
-            program.use()
-            program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
-            if (frame != null) {
-                GlUtil.setTexture(foregroundTexture, frame.bitmap)
-                program.setFloatUniform("uForegroundScaleX", frame.width.toFloat() / frame.bitmap.width)
-                program.setFloatUniform("uHasForeground", 1f)
-            } else {
-                program.setFloatUniform("uForegroundScaleX", 1f)
-                program.setFloatUniform("uHasForeground", 0f)
+            if (directMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (drawDirectGpuFrame(inputTexId, presentationTimeUs)) return
+                if (source.isCancelled) return
+                Log.w(Tag, "Switching share video export to bitmap fallback")
+                releaseDirectSurface()
+                directMode = false
             }
-            program.setSamplerTexIdUniform("uForeground", foregroundTexture, 1)
-            program.bindAttributesAndUniforms()
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+            drawBitmapFallbackFrame(inputTexId, presentationTimeUs)
         } catch (e: GlUtil.GlException) {
             throw VideoFrameProcessingException(e, presentationTimeUs)
+        }
+    }
+
+    private fun drawDirectGpuFrame(inputTexId: Int, presentationTimeUs: Long): Boolean {
+        val targetSurface = ensureDirectSurface() ?: return false
+        val st = surfaceTexture ?: return false
+        val prog = externalProgram ?: return false
+
+        val latch = CountDownLatch(1)
+        pendingFrameLatch = latch
+        val rendered = source.renderToSurface(presentationTimeUs, targetSurface)
+        if (!rendered || source.isCancelled) {
+            pendingFrameLatch = null
+            return false
+        }
+        // wait briefly for BufferQueue to notify SurfaceTexture (usually already signaled before renderToSurface returns)
+        val arrived = try {
+            latch.await(500, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        } finally {
+            pendingFrameLatch = null
+        }
+        if (!arrived || source.isCancelled) return false
+
+        st.updateTexImage()
+        st.getTransformMatrix(texTransform)
+
+        prog.use()
+        if (!source.opaque) {
+            prog.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
+        }
+        prog.setSamplerTexIdUniform("uForeground", externalTexture, if (source.opaque) 0 else 1)
+        prog.setFloatsUniform("uTexTransform", texTransform)
+        prog.bindAttributesAndUniforms()
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        return true
+    }
+
+    private fun ensureDirectSurface(): Surface? {
+        surface?.takeIf { it.isValid }?.let { return it }
+        if (width <= 0 || height <= 0) return null
+        return runCatching {
+            if (externalProgram == null) {
+                externalProgram = quadProgram(if (source.opaque) ExternalOpaqueShader else ExternalOverlayShader)
+            }
+            if (externalTexture == -1) {
+                externalTexture = GlUtil.createExternalTexture()
+            }
+            val thread = HandlerThread("ShareSurfaceSync").apply { start() }
+            val handler = Handler(thread.looper)
+            syncThread = thread
+            syncHandler = handler
+            val st = SurfaceTexture(externalTexture).apply {
+                setDefaultBufferSize(width, height)
+                setOnFrameAvailableListener({ pendingFrameLatch?.countDown() }, handler)
+            }
+            surfaceTexture = st
+            Surface(st).also { surface = it }
+        }.onFailure {
+            Log.w(Tag, "Could not create direct GPU SurfaceTexture", it)
+            releaseDirectSurface()
+        }.getOrNull()
+    }
+
+    private fun releaseDirectSurface() {
+        pendingFrameLatch = null
+        source.detachSurface()
+        runCatching { surface?.release() }
+        surface = null
+        runCatching { surfaceTexture?.setOnFrameAvailableListener(null) }
+        runCatching { surfaceTexture?.release() }
+        surfaceTexture = null
+        syncHandler = null
+        runCatching { syncThread?.quitSafely() }
+        syncThread = null
+        if (externalTexture != -1) {
+            runCatching { GlUtil.deleteTexture(externalTexture) }
+            externalTexture = -1
+        }
+    }
+
+    private fun drawBitmapFallbackFrame(inputTexId: Int, presentationTimeUs: Long) {
+        val frame = source.frameAt(presentationTimeUs)
+        val prog = bitmapProgram ?: quadProgram(ForegroundShader).also { bitmapProgram = it }
+        if (foregroundTexture == -1) foregroundTexture = GlUtil.generateTexture()
+        prog.use()
+        prog.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
+        if (frame != null) {
+            uploadBitmapTexture(foregroundTexture, frame.bitmap)
+            prog.setFloatUniform("uForegroundScaleX", frame.width.toFloat() / frame.bitmap.width)
+            prog.setFloatUniform("uHasForeground", 1f)
+        } else {
+            prog.setFloatUniform("uForegroundScaleX", 1f)
+            prog.setFloatUniform("uHasForeground", 0f)
+        }
+        prog.setSamplerTexIdUniform("uForeground", foregroundTexture, 1)
+        prog.bindAttributesAndUniforms()
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+    }
+
+    // reuses GPU texture storage with texSubImage2D when bitmap dimensions stay constant
+    private fun uploadBitmapTexture(texId: Int, bitmap: android.graphics.Bitmap) {
+        if (bitmap.width == uploadedWidth && bitmap.height == uploadedHeight) {
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texId)
+            GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bitmap)
+            GlUtil.checkGlError()
+        } else {
+            GlUtil.setTexture(texId, bitmap)
+            uploadedWidth = bitmap.width
+            uploadedHeight = bitmap.height
         }
     }
 
     override fun release() {
         super.release()
         try {
-            if (foregroundTexture != -1) GlUtil.deleteTexture(foregroundTexture)
-            program.delete()
+            releaseDirectSurface()
+            externalProgram?.delete()
+            externalProgram = null
+            if (foregroundTexture != -1) {
+                GlUtil.deleteTexture(foregroundTexture)
+                foregroundTexture = -1
+            }
+            bitmapProgram?.delete()
+            bitmapProgram = null
         } catch (e: GlUtil.GlException) {
             throw VideoFrameProcessingException(e)
         }

@@ -68,9 +68,16 @@ fun SeamBlur(
     val bandTop = maxHeight * 0.52f
     val bandBottom = maxHeight * 0.74f
 
-    var scrimColor by remember(trackInfo.mediaId) { mutableStateOf(Color.Black) }
+    val cachedScrim = remember(trackInfo.thumbnailUrl) {
+        trackInfo.thumbnailUrl?.let { SeamScrimCache.get(it) }
+    }
+    var scrimColor by remember(trackInfo.mediaId) { mutableStateOf(cachedScrim ?: Color.Black) }
     LaunchedEffect(trackInfo.mediaId, trackInfo.thumbnailUrl) {
         val url = trackInfo.thumbnailUrl ?: return@LaunchedEffect
+        SeamScrimCache.get(url)?.let {
+            scrimColor = it
+            return@LaunchedEffect
+        }
         withContext(Dispatchers.IO) {
             try {
                 val request = ImageRequest.Builder(context)
@@ -91,7 +98,9 @@ fun SeamBlur(
                         palette = palette,
                         fallbackColor = android.graphics.Color.BLACK,
                     )
-                    scrimColor = colors.getOrNull(1) ?: Color.Black
+                    val extracted = colors.getOrNull(1) ?: Color.Black
+                    SeamScrimCache.put(url, extracted)
+                    scrimColor = extracted
                 }
             } catch (_: Exception) {
             }
@@ -137,22 +146,29 @@ fun SeamBlur(
                 .fillMaxHeight()
         )
 
+        val scrimBrush = remember(scrimColor) {
+            Brush.verticalGradient(
+                colorStops = Array(SeamScrimAlphas.size) { i ->
+                    (i / 16f) to scrimColor.copy(alpha = SeamScrimAlphas[i])
+                }
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(bandBottom - bandTop)
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = Array(17) { i ->
-                            val t = i / 16f
-                            val tri = 1f - kotlin.math.abs(t * 2f - 1f)
-                            val eased = tri * tri * tri * (tri * (tri * 6f - 15f) + 10f)
-                            t to scrimColor.copy(alpha = 0.38f * eased)
-                        }
-                    )
-                )
+                .background(scrimBrush)
         )
     }
+}
+
+private val SeamScrimCache = android.util.LruCache<String, Color>(48)
+
+private val SeamScrimAlphas = FloatArray(17) { i ->
+    val t = i / 16f
+    val tri = 1f - kotlin.math.abs(t * 2f - 1f)
+    val eased = tri * tri * tri * (tri * (tri * 6f - 15f) + 10f)
+    0.38f * eased
 }
 
 private val SeamMask = Brush.verticalGradient(

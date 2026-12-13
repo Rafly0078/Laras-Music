@@ -1106,11 +1106,13 @@ private fun GithubAvatar(
     @DrawableRes fallbackRes: Int? = null,
 ) {
     val context = LocalContext.current
+    val sizePx = with(LocalDensity.current) { size.roundToPx().coerceAtLeast(1) }
     val request =
-        remember(url) {
+        remember(url, sizePx) {
             ImageRequest
                 .Builder(context)
                 .data(url)
+                .size(sizePx, sizePx)
                 .crossfade(true)
                 .build()
         }

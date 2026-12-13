@@ -22,7 +22,7 @@
     <string name="import_sync_tunemymusic_desc">Amazon Music, SoundCloud, Deezer và hơn thế nữa</string>
     <string name="import_sync_tunemymusic_detail">Bất kỳ dịch vụ nào khác, chẳng hạn như thư viện Amazon Music, SoundCloud hoặc Deezer</string>
     <string name="import_sync_backup_title">Sao lưu</string>
-    <string name="import_sync_export_csv_title">Xuất ra Mochy CSV</string>
+    <string name="import_sync_export_csv_title">Xuất ra Laras CSV</string>
     <string name="import_sync_export_csv_desc">Bài hát đã thích và danh sách phát</string>
     <string name="import_sync_export_csv_detail">Bài hát đã thích và danh sách phát, nhập lại từ Nhập → Bản sao lưu Laras</string>
     <string name="import_sync_exporting">Đang xuất…</string>
@@ -79,13 +79,13 @@
     <string name="import_provider_ytm_desc">Nhạc đã thích và danh sách phát, khớp chính xác bài hát · hỗ trợ cả đồng bộ</string>
     <string name="import_provider_tidal_desc">My Tracks và danh sách phát của bạn</string>
     <string name="import_providers_link_header">Hoặc dán liên kết công khai</string>
-    <string name="import_link_spotify_desc">Danh sách phát công khai (100 bài hát đầu) và album</string>
+    <string name="import_link_spotify_desc">Danh sách phát công khai và album</string>
     <string name="import_link_apple_music_desc">Danh sách phát công khai và album</string>
     <string name="import_link_deezer_desc">Danh sách phát công khai và album, độ dài bất kỳ</string>
     <string name="import_link_youtube_desc">Danh sách phát và album, khớp chính xác bài hát, không cần tìm kiếm</string>
     <string name="import_providers_file_header">Từ tệp</string>
-    <string name="import_Laras_backup_title">Bản sao lưu Laras</string>
-    <string name="import_mochy_backup_desc">Tệp CSV từ Xuất ra Mochy CSV. Khôi phục chính xác các bài hát</string>
+    <string name="import_mochy_backup_title">Bản sao lưu Laras</string>
+    <string name="import_mochy_backup_desc">Tệp CSV từ Xuất ra Laras CSV. Khôi phục chính xác các bài hát</string>
     <string name="import_tunemymusic_csv_desc">Danh sách phát riêng tư, bài hát đã thích và tất cả dịch vụ khác</string>
     <string name="import_providers_other_header">Dịch vụ khác</string>
     <string name="import_other_services_desc">Thông qua TuneMyMusic</string>

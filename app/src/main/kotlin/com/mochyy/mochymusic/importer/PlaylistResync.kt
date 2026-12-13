@@ -125,11 +125,6 @@ class PlaylistResync @Inject constructor(
     private suspend fun routeOf(found: Found): Route {
         val url = found.imported.remoteUrl
         return when {
-            // a link only shows spotify's first 100 songs, so a playlist that long needs the account
-            found.source == ImportSource.SPOTIFY && url != null &&
-                database.importedPlaylistTrackCount(found.imported.playlistId) >= LinkImporter.SPOTIFY_EMBED_LIMIT ->
-                Route.ThroughAccount(AccountService.SPOTIFY)
-
             url != null -> Route.Direct(request(found) { readLink(url, found.source) })
             found.source == ImportSource.YOUTUBE_MUSIC ->
                 Route.Direct(request(found) { readYouTube(found.imported.remoteId, found.name) })
@@ -153,8 +148,8 @@ class PlaylistResync @Inject constructor(
     private suspend fun readLink(link: String, source: ImportSource): ResyncRead {
         val parsed = LinkImporter.fetch(link)
         val tracks = parsed.playlists.values.firstOrNull().orEmpty()
-        val note = if (source == ImportSource.SPOTIFY && tracks.size >= LinkImporter.SPOTIFY_EMBED_LIMIT) {
-            "Spotify only shares a playlist's first ${LinkImporter.SPOTIFY_EMBED_LIMIT} songs by link. Re-sync again to sign in and check the rest."
+        val note = if (source == ImportSource.SPOTIFY && parsed.warnings.isNotEmpty() && tracks.size <= LinkImporter.SPOTIFY_EMBED_LIMIT) {
+            "Spotify only shared this playlist's first ${tracks.size} songs by link. Sign in to Spotify in Import to check the rest."
         } else {
             parsed.warnings.firstOrNull()
         }

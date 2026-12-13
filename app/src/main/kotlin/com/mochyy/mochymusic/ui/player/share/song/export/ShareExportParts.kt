@@ -2,10 +2,13 @@
 
 package com.mochyy.mochymusic.ui.player.share.song.export
 
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.Surface
 import androidx.compose.runtime.MutableLongState
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -15,6 +18,8 @@ import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import androidx.media3.transformer.EncoderSelector
+import com.google.common.collect.ImmutableList
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
@@ -30,6 +35,27 @@ private const val FadeOutMs = 700L
 // what this phone's h264 encoders can take; videos encode on their side, so 9:16 is asked as 16:9
 internal object ShareEncoders {
     private val cache = HashMap<Pair<ShareQuality, Int>, Boolean>()
+
+    // prefers hardware-accelerated H.264/HEVC encoders ahead of software fallbacks for maximum GPU/VPU export speed
+    val hardwareFirstSelector = EncoderSelector { mimeType ->
+        val all = EncoderSelector.DEFAULT.selectEncoderInfos(mimeType)
+        if (all.size <= 1) return@EncoderSelector all
+        val hw = ArrayList<MediaCodecInfo>(all.size)
+        val sw = ArrayList<MediaCodecInfo>(all.size)
+        for (info in all) {
+            if (isHardwareEncoder(info)) hw.add(info) else sw.add(info)
+        }
+        ImmutableList.builder<MediaCodecInfo>().addAll(hw).addAll(sw).build()
+    }
+
+    private fun isHardwareEncoder(info: MediaCodecInfo): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (info.isHardwareAccelerated) return true
+            if (info.isSoftwareOnly) return false
+        }
+        val name = info.name.lowercase()
+        return !name.startsWith("omx.google.") && !name.startsWith("c2.android.") && !name.contains(".sw.")
+    }
 
     @Synchronized
     fun canEncode(quality: ShareQuality, fps: Int): Boolean = cache.getOrPut(quality to fps) {
@@ -86,13 +112,55 @@ internal class ExportFrames(
     private val startMs: Long,
     private val job: ShareExportJob,
     private val totalFrames: Long,
+    val opaque: Boolean,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var lastPtsUs = -1L
     private var drawn = 0L
     private var failed = 0
 
-    // called on the gl thread; waits in short steps so a cancel always gets through
+    val canRenderDirect: Boolean
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && frames.isOnGpu
+
+    val isCancelled: Boolean
+        get() = job.cancelled
+
+    // called on the gl thread: advances compose clock and renders directly into the SurfaceTexture on GPU
+    fun renderToSurface(presentationTimeUs: Long, surface: Surface): Boolean {
+        if (job.cancelled || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val done = CountDownLatch(1)
+        var ok = false
+        main.post {
+            frames.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                ok = runCatching { drawToSurface(presentationTimeUs, surface) }
+                    .onFailure {
+                        if (failed == 0) Log.e("SongShare", "Direct GPU render failed at $presentationTimeUs us", it)
+                        failed++
+                    }
+                    .getOrDefault(false)
+                done.countDown()
+            }
+        }
+        while (!done.await(100, TimeUnit.MILLISECONDS)) {
+            if (job.cancelled) return false
+        }
+        return ok
+    }
+
+    fun detachSurface() {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            frames.detachSurface()
+            return
+        }
+        val done = CountDownLatch(1)
+        main.post {
+            runCatching { frames.detachSurface() }
+            done.countDown()
+        }
+        done.await(500, TimeUnit.MILLISECONDS)
+    }
+
+    // bitmap fallback called on the gl thread; waits in short steps so a cancel always gets through
     fun frameAt(presentationTimeUs: Long): FrameImage? {
         if (job.cancelled) return null
         val done = CountDownLatch(1)
@@ -117,11 +185,25 @@ internal class ExportFrames(
 
     fun summary(): String = "handed over $drawn frames, $failed failed to draw"
 
+    private suspend fun drawToSurface(presentationTimeUs: Long, surface: Surface): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val stepMs = if (lastPtsUs < 0L) 0.0 else (presentationTimeUs - lastPtsUs) / 1000.0
+        lastPtsUs = presentationTimeUs
+        playhead.longValue = startMs + presentationTimeUs / 1000L
+        frames.advance(stepMs, settle = false)
+        val ok = frames.renderToSurface(surface, opaque)
+        if (ok) {
+            drawn++
+            job.progress = min(1f, drawn.toFloat() / totalFrames)
+        }
+        return ok
+    }
+
     private suspend fun draw(presentationTimeUs: Long): FrameImage {
         val stepMs = if (lastPtsUs < 0L) 0.0 else (presentationTimeUs - lastPtsUs) / 1000.0
         lastPtsUs = presentationTimeUs
         playhead.longValue = startMs + presentationTimeUs / 1000L
-        frames.advance(stepMs)
+        frames.advance(stepMs, settle = false)
         val frame = frames.capture()
         drawn++
         job.progress = min(1f, drawn.toFloat() / totalFrames)

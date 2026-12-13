@@ -23,7 +23,7 @@
     <string name="import_sync_tunemymusic_desc">Amazon Music, SoundCloud, Deezer y más</string>
     <string name="import_sync_tunemymusic_detail">Cualquier otro servicio, como bibliotecas de Amazon Music, SoundCloud o Deezer</string>
     <string name="import_sync_backup_title">Copia de seguridad</string>
-    <string name="import_sync_export_csv_title">Exportar a Mochy CSV</string>
+    <string name="import_sync_export_csv_title">Exportar a Laras CSV</string>
     <string name="import_sync_export_csv_desc">Canciones que te gustan y listas de reproducción</string>
     <string name="import_sync_export_csv_detail">Exporta tus canciones y listas para recuperarlas desde Importar → Copia de seguridad de Laras</string>
     <string name="import_sync_exporting">Exportando…</string>
@@ -95,8 +95,8 @@
     <string name="import_link_youtube_desc">Listas de reproducción y álbumes de canciones exactas</string>
     <string name="import_link_soundcloud_desc">Listas públicas y álbumes</string>
     <string name="import_providers_file_header">Desde un archivo</string>
-    <string name="import_Laras_backup_title">Copia de seguridad de Laras</string>
-    <string name="import_mochy_backup_desc">Archivo CSV generado al exportar a Mochy CSV. Restaura canciones exactas</string>
+    <string name="import_mochy_backup_title">Copia de seguridad de Laras</string>
+    <string name="import_mochy_backup_desc">Archivo CSV generado al exportar a Laras CSV. Restaura canciones exactas</string>
     <string name="import_tunemymusic_csv_desc">Listas privadas, canciones que te gustan y cualquier otro servicio</string>
     <string name="import_providers_other_header">Otros servicios</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>

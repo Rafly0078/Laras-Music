@@ -699,6 +699,7 @@ internal fun FlagshipLandscape(
                         onSwitchSource = onSwitchLyricsSource,
                         showHeader = false,
                         onCoverBackdrop = true,
+                        isFullOpen = lyricsProgress() >= 0.999f,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(top = if (onTv) 0.dp else 20.dp)

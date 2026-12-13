@@ -736,7 +736,8 @@ class ModuleRegistry @Inject constructor(
             runCatching {
                 val app = service.applicationInfo
                 // don't let module apks reach laras's vault, innertube, or backup classes
-                val loader = PathClassLoader(app.sourceDir, app.nativeLibraryDir, ApiOnlyParent(javaClass.classLoader!!))
+                val parentLoader = javaClass.classLoader ?: return@runCatching null
+                val loader = PathClassLoader(app.sourceDir, app.nativeLibraryDir, ApiOnlyParent(parentLoader))
                 val module = loader.loadClass(entry).getDeclaredConstructor().newInstance() as LarasModule
                 if (module.info.apiVersion != MODULE_API_VERSION) {
                     Timber.tag(Tag).w("Skipping module $pkg: built for API ${module.info.apiVersion}, Laras has $MODULE_API_VERSION")

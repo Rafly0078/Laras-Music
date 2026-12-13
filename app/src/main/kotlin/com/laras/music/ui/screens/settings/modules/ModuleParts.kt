@@ -179,18 +179,6 @@ internal fun statusColor(entry: ModuleEntry): Color = when {
     else -> StatusOff
 }
 
-/** where it came from and its version */
-@Composable
-internal fun moduleOrigin(entry: ModuleEntry): String = stringResource(
-    when (entry.origin) {
-        ModuleOrigin.BuiltIn -> R.string.module_origin_built_in
-        is ModuleOrigin.App -> R.string.module_origin_app
-        is ModuleOrigin.Web -> R.string.module_origin_web
-        is ModuleOrigin.File, is ModuleOrigin.Code -> R.string.module_origin_file
-    },
-    entry.module.info.version,
-)
-
 /** a module only changes how laras looks (or adds pages and menu rows), it brings nothing to play or read */
 internal val ModuleEntry.isLookOnly: Boolean
     get() = adds(ModuleFeature.Look) && !adds(ModuleFeature.AudioSource) && !adds(ModuleFeature.Lyrics) && !adds(ModuleFeature.Metadata)

@@ -2044,51 +2044,6 @@ private fun isSyllableGlyph(codePoint: Int): Boolean = when (Character.UnicodeSc
     else -> false
 }
 
-internal fun karaokeFilledChars(
-    text: String,
-    words: List<com.laras.music.lyrics.WordTimestamp>,
-    positionMs: Long,
-): Int {
-    var searchFrom = 0
-    val ranges = words.map { word ->
-        val trimmed = word.text.trim()
-        val start = if (trimmed.isEmpty()) -1 else text.indexOf(trimmed, searchFrom)
-        if (start >= 0) {
-            searchFrom = start + trimmed.length
-            start to (start + trimmed.length)
-        } else null
-    }
-    val positionSec = positionMs / 1000.0
-    var filled = 0
-    words.forEachIndexed { index, word ->
-        val range = ranges.getOrNull(index) ?: return@forEachIndexed
-        when {
-            positionSec >= word.endTime -> filled = range.second
-            positionSec >= word.startTime -> {
-                val span = (word.endTime - word.startTime).takeIf { it > 0.0 } ?: return@forEachIndexed
-                val within = ((positionSec - word.startTime) / span).coerceIn(0.0, 1.0)
-                filled = range.first + ((range.second - range.first) * within).roundToInt()
-            }
-        }
-    }
-    return filled.coerceIn(0, text.length)
-}
-
-internal fun karaokeAnnotated(
-    text: String,
-    filledChars: Int,
-    highlightColor: Color,
-    baseColor: Color,
-) = buildAnnotatedString {
-    val cut = filledChars.coerceIn(0, text.length)
-    if (cut > 0) {
-        withStyle(SpanStyle(color = highlightColor)) { append(text.substring(0, cut)) }
-    }
-    if (cut < text.length) {
-        withStyle(SpanStyle(color = baseColor)) { append(text.substring(cut)) }
-    }
-}
-
 @Composable
 private fun rememberKaraokeHead(
     text: String,

@@ -8,13 +8,8 @@ internal const val MaxCustomFontBytes = 32L * 1024 * 1024
 
 internal class FontTooLargeException : IOException()
 
-internal fun isTtfName(name: String) = name.endsWith(".ttf", ignoreCase = true)
-
 internal fun isSupportedFontName(name: String) =
     name.endsWith(".ttf", ignoreCase = true) || name.endsWith(".otf", ignoreCase = true)
-
-internal fun hasTrueTypeHeader(input: InputStream): Boolean =
-    input.read() == 0 && input.read() == 1 && input.read() == 0 && input.read() == 0
 
 // accept standard truetype, apple truetype, and opentype cff single-font files
 internal fun hasSupportedFontHeader(input: InputStream): Boolean {

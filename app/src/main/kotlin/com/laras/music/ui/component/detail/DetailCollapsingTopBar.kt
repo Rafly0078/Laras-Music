@@ -58,55 +58,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import com.laras.music.ui.utils.stableStatusBarsPadding
 
-private val DetailCollapseEasing = androidx.compose.animation.core.CubicBezierEasing(0.59f, 0.53f, 0f, 1f)
-private const val DetailMorphDurationMs = 1000
-private const val DetailFadeDurationMs = 300
-
-@androidx.compose.runtime.Immutable
-data class DetailCollapseState(
-    val headerContentAlpha: Float,
-    val morphProgress: Float,
-)
-
-@Composable
-fun rememberDetailCollapseProgress(
-    lazyListState: LazyListState,
-    headerHeightPx: Float,
-    triggerOffset: Dp = 48.dp,
-): DetailCollapseState {
-    val density = LocalDensity.current
-    val triggerOffsetPx = with(density) { triggerOffset.toPx() }
-
-    val isCollapsed by remember(lazyListState, headerHeightPx) {
-        derivedStateOf {
-            if (headerHeightPx <= 0f) {
-                false
-            } else if (lazyListState.firstVisibleItemIndex > 0) {
-                true
-            } else {
-                lazyListState.firstVisibleItemScrollOffset > (headerHeightPx - triggerOffsetPx).coerceAtLeast(0f)
-            }
-        }
-    }
-
-    val fade = remember { androidx.compose.animation.core.Animatable(0f) }
-    val morph = remember { androidx.compose.animation.core.Animatable(0f) }
-
-    LaunchedEffect(isCollapsed) {
-        if (isCollapsed) {
-            fade.animateTo(1f, androidx.compose.animation.core.tween(DetailFadeDurationMs, easing = DetailCollapseEasing))
-            morph.animateTo(1f, androidx.compose.animation.core.tween(DetailMorphDurationMs, easing = DetailCollapseEasing))
-        } else {
-            morph.animateTo(0f, androidx.compose.animation.core.tween(DetailMorphDurationMs, easing = DetailCollapseEasing))
-            fade.animateTo(0f, androidx.compose.animation.core.tween(DetailFadeDurationMs, easing = DetailCollapseEasing))
-        }
-    }
-
-    return DetailCollapseState(
-        headerContentAlpha = 1f - fade.value,
-        morphProgress = morph.value,
-    )
-}
 
 @Composable
 fun DetailCollapsingTopBar(

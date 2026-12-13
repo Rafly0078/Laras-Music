@@ -481,9 +481,3 @@ internal fun DrawScope.drawTileOutline(rect: Rect, alpha: Float, ink: TileInk = 
     )
 }
 
-internal fun lerpRect(a: Rect, b: Rect, t: Float): Rect = Rect(
-    a.left + (b.left - a.left) * t,
-    a.top + (b.top - a.top) * t,
-    a.right + (b.right - a.right) * t,
-    a.bottom + (b.bottom - a.bottom) * t,
-)

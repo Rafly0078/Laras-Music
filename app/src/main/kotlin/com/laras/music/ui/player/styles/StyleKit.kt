@@ -900,5 +900,4 @@ fun rememberResponsive(): Responsive {
     return remember(short) { Responsive(short) }
 }
 
-/** a colour between two tones, for the bits that cross the playhead */
-fun toneBetween(a: Color, b: Color, t: Float): Color = lerp(a, b, t.coerceIn(0f, 1f))
+

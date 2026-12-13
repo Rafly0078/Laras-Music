@@ -549,9 +549,6 @@ class LevelFollower {
 @Composable
 fun rememberOnScreen(): MutableState<Boolean> = remember { mutableStateOf(true) }
 
-@Composable
-fun dpToPx(dp: Dp): Float = with(LocalDensity.current) { dp.toPx() }
-
 /** a discord style select: the choice on the left and a chevron on the right, and opening it unrolls the list right under it as one box with the picked row lit and checked; the first option is the "none" one and reads muted */
 @Composable
 fun LabSelect(

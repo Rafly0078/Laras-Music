@@ -212,9 +212,6 @@ class LaunchIntroState internal constructor(
 
 val LocalLaunchIntro = staticCompositionLocalOf<LaunchIntroState?> { null }
 
-@Composable
-fun rememberLaunchIntroState(plays: Boolean): LaunchIntroState = remember { LaunchIntroState(plays) }
-
 /**
  * Home's logo: the spot the launch mark lands on. It reports where it is and stays hidden until
  * the flying mark gets there, then takes over in the same frame.

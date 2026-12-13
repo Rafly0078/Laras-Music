@@ -329,14 +329,6 @@ fun frequencyLabel(hz: Double): String = when {
 
 fun gainLabel(db: Double): String = (if (db > 0.04) "+" else if (db < -0.04) "−" else "") + String.format("%.1f dB", abs(db))
 
-fun filterTypeLabel(type: FilterType): String = when (type) {
-    FilterType.PK -> "Peak"
-    FilterType.LSC -> "Low shelf"
-    FilterType.HSC -> "High shelf"
-    FilterType.LPQ -> "Low pass"
-    FilterType.HPQ -> "High pass"
-}
-
 /** whether a band is doing anything, for the "On · Custom" line */
 fun EqSettings.isFlat(): Boolean = nodes.none(Biquad::isAudible) && preamp == 0.0 &&
     (!correctionEnabled || correction == null)

@@ -5,8 +5,6 @@ import java.util.regex.Pattern
 
 const val PREFS_NAME = "settings"
 const val KEY_AUTO_UPDATE_CHECK = "auto_update_check"
-const val KEY_LAST_CHECKED_TIME = "last_checked_time"
-const val KEY_BETA_UPDATES = "beta_updates"
 const val KEY_UPDATE_AVAILABLE = "update_available"
 
 fun saveUpdateAvailableState(context: Context, available: Boolean) {
@@ -30,17 +28,6 @@ fun saveUpdateNotificationsSetting(context: Context, enabled: Boolean) {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     sharedPrefs.edit().putBoolean(KEY_UPDATE_NOTIFICATIONS, enabled).apply()
 }
-
-fun saveLastCheckedTime(context: Context, timestamp: String) {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    sharedPrefs.edit().putString(KEY_LAST_CHECKED_TIME, timestamp).apply()
-}
-
-fun getBetaUpdatesSetting(context: Context): Boolean {
-    val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getBoolean(KEY_BETA_UPDATES, false)
-}
-
 
 fun String.extractUrls(): List<Pair<IntRange, String>> {
     val urlPattern = Pattern.compile(

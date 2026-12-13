@@ -436,10 +436,4 @@ internal fun formatHoursDecimal(ms: Long): String {
     return "${tenths / 10}.${tenths % 10}"
 }
 
-/** Morning / afternoon / evening / night, for the hour a peak falls in. */
-internal fun timeOfDayName(hour: Int): String = when (hour) {
-    in 5..11 -> "mornings"
-    in 12..16 -> "afternoons"
-    in 17..21 -> "evenings"
-    else -> "nights"
-}
+

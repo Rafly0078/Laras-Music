@@ -65,8 +65,10 @@ object UnisonLyricsProvider : LyricsProvider {
         )
     }
 
+    private val SanitizeRegex = Regex("[|\\]\\r\\n]")
+
     private fun sanitize(raw: String?): String =
-        raw.orEmpty().replace(Regex("[|\\]\\r\\n]"), " ").trim()
+        raw.orEmpty().replace(SanitizeRegex, " ").trim()
 
     private const val TagPrefix = "[unison:"
 }

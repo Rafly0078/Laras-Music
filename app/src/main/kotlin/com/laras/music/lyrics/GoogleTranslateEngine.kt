@@ -44,6 +44,8 @@ object GoogleTranslateEngine {
      */
     private const val LineMarker = "\n@@@\n"
 
+    private val LineMarkerRegex = Regex("\\s*@@@\\s*")
+
     /** Kept well under the point where the endpoint starts truncating. */
     private const val BatchCharBudget = 1_500
 
@@ -155,7 +157,7 @@ object GoogleTranslateEngine {
             }
         }.getOrNull() ?: return null
 
-        val parts = joined.split(Regex("\\s*@@@\\s*")).map { it.trim() }
+        val parts = joined.split(LineMarkerRegex).map { it.trim() }
         return if (parts.size == lines.size) parts else null
     }
 }

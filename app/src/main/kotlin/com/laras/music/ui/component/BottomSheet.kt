@@ -863,7 +863,7 @@ class BottomSheetState(
     val value by animatable.asState()
 
     val isDismissed by derivedStateOf {
-        value == animatable.lowerBound!!
+        value == animatable.lowerBound
     }
 
     val isCollapsed by derivedStateOf {
@@ -883,7 +883,9 @@ class BottomSheetState(
     val isExpandedOrExpanding by derivedStateOf { anchor() == expandedAnchor }
 
     val progress by derivedStateOf {
-        1f - (animatable.upperBound!! - animatable.value) / (animatable.upperBound!! - collapsedBound)
+        val upper = animatable.upperBound ?: return@derivedStateOf 0f
+        val range = upper - collapsedBound
+        if (range <= 0.dp) 0f else 1f - (upper - animatable.value) / range
     }
 
     var horizontalOffset by androidx.compose.runtime.mutableFloatStateOf(0f)
@@ -908,8 +910,9 @@ class BottomSheetState(
 
     fun expand(animationSpec: AnimationSpec<Dp>) {
         onAnchorChanged(expandedAnchor)
+        val target = animatable.upperBound ?: return
         coroutineScope.launch {
-            animatable.animateTo(animatable.upperBound!!, animationSpec)
+            animatable.animateTo(target, animationSpec)
         }
     }
 
@@ -931,14 +934,16 @@ class BottomSheetState(
 
     fun dismiss() {
         onAnchorChanged(dismissedAnchor)
+        val target = animatable.lowerBound ?: return
         coroutineScope.launch {
-            animatable.animateTo(animatable.lowerBound!!)
+            animatable.animateTo(target)
         }
     }
 
     suspend fun dismissAndWait() {
         onAnchorChanged(dismissedAnchor)
-        animatable.animateTo(animatable.lowerBound!!)
+        val target = animatable.lowerBound ?: return
+        animatable.animateTo(target)
     }
 
     fun snapTo(value: Dp) {

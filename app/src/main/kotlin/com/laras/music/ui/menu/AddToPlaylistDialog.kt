@@ -284,8 +284,8 @@ fun AddToPlaylistDialog(
                         showDuplicate = false
                         sheet[0]?.dismiss()
                         currentOnDismiss()
-                        val keep = songIds!!.filter { !duplicates.contains(it) }
-                        val playlist = selectedPlaylist!!
+                        val keep = songIds.orEmpty().filter { !duplicates.contains(it) }
+                        val playlist = selectedPlaylist ?: return@TextButton
                         scope.launch(Dispatchers.IO) { addToPlaylistKeepingSync(context, database, playlist, keep) }
                     },
                 ) {
@@ -297,8 +297,8 @@ fun AddToPlaylistDialog(
                         showDuplicate = false
                         sheet[0]?.dismiss()
                         currentOnDismiss()
-                        val ids = songIds!!
-                        val playlist = selectedPlaylist!!
+                        val ids = songIds.orEmpty()
+                        val playlist = selectedPlaylist ?: return@TextButton
                         scope.launch(Dispatchers.IO) { addToPlaylistKeepingSync(context, database, playlist, ids) }
                     },
                 ) {

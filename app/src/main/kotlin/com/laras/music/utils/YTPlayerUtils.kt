@@ -736,11 +736,12 @@ object YTPlayerUtils {
 
                 val isPrivatelyOwnedTrack = streamPlayerResponse.videoDetails?.musicVideoType == "MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK"
 
+                val url = streamUrl ?: continue
                 if (currentClient.solvesN()) {
                     try {
                         Timber.tag(logTag).d("Applying n-transform to stream URL for ${currentClient.clientName}")
-                        val transformed = EjsNTransformSolver.transformNParamInUrl(streamUrl!!)
-                        if (transformed != streamUrl) {
+                        val transformed = EjsNTransformSolver.transformNParamInUrl(url)
+                        if (transformed != url) {
                             streamUrl = transformed
                             Timber.tag(logTag).d("N-transform applied successfully")
                         }
@@ -751,7 +752,7 @@ object YTPlayerUtils {
 
                 if (currentClient.useWebPoTokens && poToken?.streamingDataPoToken != null) {
                     Timber.tag(logTag).d("Appending pot= parameter to stream URL")
-                    val separator = if ("?" in streamUrl!!) "&" else "?"
+                    val separator = if ("?" in streamUrl.orEmpty()) "&" else "?"
                     streamUrl = "${streamUrl}${separator}pot=${android.net.Uri.encode(poToken.streamingDataPoToken)}"
                 }
 
@@ -778,7 +779,7 @@ object YTPlayerUtils {
                     break
                 }
 
-                if (validateStatus(streamUrl!!, currentClient.streamHeaders(), format.contentLength)) {
+                if (validateStatus(streamUrl.orEmpty(), currentClient.streamHeaders(), format.contentLength)) {
 
                     Timber.tag(logTag).d("Stream validated successfully with client: ${currentClient.clientName}")
                     successClient = currentClient
@@ -799,7 +800,7 @@ object YTPlayerUtils {
                         var nTransformWorked = false
 
                         try {
-                            val nTransformed = CipherDeobfuscator.transformNParamInUrl(streamUrl!!)
+                            val nTransformed = CipherDeobfuscator.transformNParamInUrl(streamUrl.orEmpty())
                             if (nTransformed != streamUrl) {
                                 Timber.tag(logTag).d("CipherDeobfuscator n-transform applied, re-validating...")
                                 if (validateStatus(nTransformed, currentClient.streamHeaders(), format.contentLength)) {
